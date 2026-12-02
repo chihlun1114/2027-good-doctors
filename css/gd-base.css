@@ -1,0 +1,49 @@
+/* 2027 年度好醫生首頁骨架。只作用於 .gd-home，不改康健 Header / Footer。 */
+
+.gd-home {
+	color: #1c1c1c;
+	font-family: inherit;
+	line-height: 1.6;
+}
+
+.gd-home *,
+.gd-home *::before,
+.gd-home *::after {
+	box-sizing: border-box;
+}
+
+.gd-home h1,
+.gd-home h2,
+.gd-home h3,
+.gd-home p,
+.gd-home ul,
+.gd-home ol,
+.gd-home figure,
+.gd-home blockquote {
+	margin: 0;
+}
+
+.gd-home img {
+	max-width: 100%;
+	height: auto;
+}
+
+.gd-home a {
+	color: inherit;
+}
+
+.gd-ph {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	min-height: inherit;
+	padding: 16px;
+	text-align: center;
+	line-height: 1.5;
+}
+
+.gd-note {
+	font-size: 0.875rem;
+	letter-spacing: 0.04em;
+}

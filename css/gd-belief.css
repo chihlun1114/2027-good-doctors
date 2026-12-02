@@ -1,0 +1,126 @@
+.gd-belief {
+	background: #e7e5ec;
+	color: #1a1a1a;
+}
+
+.gd-belief__viewport {
+	width: 100%;
+}
+
+.gd-belief__track {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+.gd-belief__scene {
+	width: 100%;
+	min-height: 70vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 72px 24px;
+	text-align: center;
+}
+
+.gd-belief__act {
+	margin-bottom: 18px;
+	font-size: 0.95rem;
+	letter-spacing: 0.16em;
+}
+
+.gd-belief__scene h2 {
+	max-width: 16em;
+	font-size: clamp(28px, 4vw, 48px);
+	font-weight: 700;
+	line-height: 1.35;
+	letter-spacing: 0.04em;
+}
+
+.gd-belief__copy {
+	max-width: 760px;
+	margin-top: 28px;
+	font-size: clamp(15px, 1.5vw, 18px);
+	line-height: 1.9;
+}
+
+.gd-belief__copy p + p {
+	margin-top: 1.1em;
+}
+
+.gd-belief__list {
+	max-width: 640px;
+	margin-top: 24px;
+	padding: 0;
+	list-style: none;
+	text-align: left;
+}
+
+.gd-belief__list li {
+	padding: 14px 0;
+	border-top: 1px solid rgba(0, 0, 0, 0.12);
+	font-size: 1.05rem;
+}
+
+.gd-belief__dots {
+	display: flex;
+	gap: 10px;
+	margin-top: 36px;
+}
+
+.gd-belief__dots span {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.18);
+}
+
+.gd-belief__dots .is-current {
+	background: #3a4e9a;
+}
+
+@media (min-width: 1024px) {
+	/* 未來桌機改為橫向 Pin。此階段三幕直向排開，避免內容被裁切或產生頁面橫向捲軸。 */
+	.gd-belief__track {
+		flex-direction: column;
+	}
+
+	.gd-belief__scene {
+		flex: 0 0 auto;
+	}
+}
+
+@media (max-width: 1023px) {
+	.gd-belief {
+		padding: 20px 0 28px;
+	}
+
+	.gd-belief__track {
+		gap: 16px;
+		padding: 0 16px;
+	}
+
+	.gd-belief__scene {
+		min-height: 0;
+		padding: 32px 20px 28px;
+		background: #f7f6f8;
+		border-radius: 16px;
+		box-shadow: 0 10px 28px rgba(28, 28, 40, 0.06);
+	}
+
+	.gd-belief__scene h2 {
+		font-size: 26px;
+	}
+}
+
+@media (max-width: 767px) {
+	.gd-belief__scene {
+		padding: 28px 16px 24px;
+	}
+
+	.gd-belief__copy {
+		font-size: 15px;
+		line-height: 1.8;
+	}
+}
