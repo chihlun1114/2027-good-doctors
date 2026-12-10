@@ -1,71 +1,41 @@
 /**
  * 2027 年度好醫生名單。
- * 正式 33 位匯入時沿用同一欄位，不要改動欄位名稱。
- * 畫版已出現的曹彥博資料照錄；其餘為示意，方便組別切換。
- * 組別名稱依畫版與理念文案使用「整合團隊｜神隊友」。
+ * 暖心派先放 7 位。文案暫用同一份，之後再逐筆替換。
+ * footInset 是全身照底部透明留白占圖片高度的百分比，用來把鞋底對齊。
  */
 export const doctorGroups = [
-	{ id: "puzzle", label: "突破難題｜解題王" },
-	{ id: "warm", label: "溫暖陪伴｜暖心派" },
-	{ id: "rural", label: "深入偏鄉｜行動咖" },
-	{ id: "team", label: "整合團隊｜神隊友" }
+	{ id: "puzzle", label: "解題王" },
+	{ id: "warm", label: "暖心派" },
+	{ id: "rural", label: "行動咖" },
+	{ id: "team", label: "神隊友" }
 ];
 
-export const doctors = [
-	{
-		id: "tsao-yen-po",
-		group: "puzzle",
-		name: "曹彥博",
-		hospital: "台北榮總",
-		department: "過敏免疫風濕科",
-		role: "主治醫師",
-		affiliation: "台北榮總過敏免疫風濕科主治醫師",
-		quote: "用實證解開免疫難題",
-		society: "中華民國風濕病醫學會推薦",
-		reason: "曹彥博建構干擾素評估平台，尋找紅斑性狼瘡精準治療方向；協助建立 80 多項醫病共享決策工具，推動 10 項明智選擇措施，改善治療溝通與用藥安全。",
-		youtube: "",
-		article: ""
-	},
-	{
-		id: "placeholder-warm",
-		group: "warm",
-		name: "示意醫師",
-		hospital: "醫院示意",
-		department: "科別示意",
-		role: "頭銜示意",
-		affiliation: "醫院、科別與頭銜示意",
-		quote: "推薦金句示意",
-		society: "醫學會推薦示意",
-		reason: "醫學會推薦理由示意。正式文字尚未提供。",
-		youtube: "",
-		article: ""
-	},
-	{
-		id: "placeholder-rural",
-		group: "rural",
-		name: "示意醫師",
-		hospital: "醫院示意",
-		department: "科別示意",
-		role: "頭銜示意",
-		affiliation: "醫院、科別與頭銜示意",
-		quote: "推薦金句示意",
-		society: "醫學會推薦示意",
-		reason: "醫學會推薦理由示意。正式文字尚未提供。",
-		youtube: "",
-		article: ""
-	},
-	{
-		id: "placeholder-team",
-		group: "team",
-		name: "示意醫師",
-		hospital: "醫院示意",
-		department: "科別示意",
-		role: "頭銜示意",
-		affiliation: "醫院、科別與頭銜示意",
-		quote: "推薦金句示意",
-		society: "醫學會推薦示意",
-		reason: "醫學會推薦理由示意。正式文字尚未提供。",
-		youtube: "",
-		article: ""
-	}
-];
+const warmCopy = {
+	group: "warm",
+	groupLabel: "暖心派",
+	name: "黃惠鑛",
+	title: "嘉義基督教醫院骨科部手外科主任",
+	tagline: "偏鄉手外科的安心靠山",
+	recommendation: "中華民國骨科醫學會推薦｜返鄉嘉義服務，陪伴雲嘉地區病人接受手外科與神經重建治療，並持續走入鄉村義診；帶領團隊建立遠端橈骨骨折照護計畫，讓團隊照護在地延續。",
+	youtubeUrl: "",
+	articleUrl: ""
+};
+
+const warmFootInset = {
+	1: 2.333,
+	2: 3.333,
+	3: 2.083,
+	4: 4.542,
+	5: 3.167,
+	6: 2.333,
+	7: 2.333
+};
+
+export const doctors = [1, 2, 3, 4, 5, 6, 7].map((order) => ({
+	...warmCopy,
+	id: "warm-0" + order,
+	order,
+	footInset: warmFootInset[order],
+	fullBodyImage: "images/doctors/warm/fullbody/warm-0" + order + "-full.webp",
+	profileImage: "images/doctors/warm/profile/warm-0" + order + "-profile.webp"
+}));
