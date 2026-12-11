@@ -66,22 +66,38 @@ function sortDoctors(list) {
 	return list.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
-function poseFor(depth, total, width) {
-	if (total <= 1) {
-		return { x: Math.max(0, (width - Math.min(250, width * 0.42)) / 2), y: 0, scale: 1, blur: 0, opacity: 1, width: Math.min(250, width * 0.42) };
-	}
-	const t = depth / (total - 1);
-	const eased = Math.pow(t, 0.78);
-	const personWidth = Math.max(148, Math.min(250, width * 0.4));
-	const span = Math.max(personWidth, width * 0.78 - personWidth * 0.45);
-	return {
-		x: width * 0.02 + eased * span,
-		y: -eased * Math.min(64, width * 0.07),
-		scale: 1 - eased * 0.7,
-		blur: eased * 7,
-		opacity: 1 - eased * 0.48,
-		width: personWidth
-	};
+const STEP_SECONDS = 3.6;
+const EASE = 16;
+const MOTION = 0.4;
+const PATH_SCALE = [1, 0.667, 0.473, 0.385, 0.35, 0.333, 0.325];
+const PATH_X = [0, 0.416, 0.643, 0.822, 0.948, 1.067, 1.17];
+const PATH_Y = [0, 0.126, 0.22, 0.265, 0.299, 0.303, 0.305];
+const PATH_BLUR = [0, 0, 0.3, 1.4, 4, 6.5, 7.5];
+const PATH_OPACITY = [1, 1, 1, 0.95, 0.62, 0.36, 0];
+
+function clamp(value, min, max) {
+	return Math.min(max, Math.max(min, value));
+}
+
+function mod(value, count) {
+	return ((value % count) + count) % count;
+}
+
+function wrapDepth(distance, count) {
+	const floor = -1.5;
+	return ((distance - floor) % count + count) % count + floor;
+}
+
+function samplePath(samples, depth) {
+	const last = samples.length - 1;
+	const clamped = Math.max(0, Math.min(last, depth));
+	const index = Math.min(Math.floor(clamped), last - 1);
+	const amount = clamped - index;
+	const p0 = samples[Math.max(index - 1, 0)];
+	const p1 = samples[index];
+	const p2 = samples[index + 1];
+	const p3 = samples[Math.min(index + 2, last)];
+	return 0.5 * ((2 * p1) + (-p0 + p2) * amount + (2 * p0 - 5 * p1 + 4 * p2 - p3) * amount * amount + (-p0 + 3 * p1 - 3 * p2 + p3) * amount * amount * amount);
 }
 
 export function mountDoctors(root) {
@@ -91,46 +107,67 @@ export function mountDoctors(root) {
 
 	const filters = root.querySelector("[data-gd-doctor-filters]");
 	const runway = root.querySelector("[data-gd-doctor-runway]");
+	const playback = root.querySelector("[data-gd-doctor-playback]");
 	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const featured = sortDoctors(doctors)[0];
 	let activeGroup = featured ? featured.group : doctorGroups[0].id;
+	const prevButton = root.querySelector("[data-gd-doctor-prev]");
+	const nextButton = root.querySelector("[data-gd-doctor-next]");
+	const countNode = root.querySelector("[data-gd-doctor-count]");
+	const eyebrow = root.querySelector("[data-gd-doctor-eyebrow]");
+	const cursor = root.querySelector("[data-gd-doctor-cursor]");
+	const stage = root.querySelector(".gd-doctors__stage");
 	let people = [];
-	let activeIndex = 0;
-	let autoTimer = 0;
-	let idleTimer = 0;
+	let pos = 0;
+	let target = 0;
+	let vel = 0;
+	let shownId = "";
+	let playing = !reducedMotion;
+	let locked = false;
+	let hovering = false;
+	let ignoreHover = false;
+	let dragging = false;
 	let inView = false;
-	let pointer = null;
+	let gesture = null;
 	let suppressClick = false;
-	const autoDelay = 3200;
-	const idleDelay = 1800;
+	let raf = 0;
+	let lastTime = 0;
+	let autoAccum = 0;
+	let wheelAcc = 0;
+	let wheelLock = 0;
+	let swapTimer = 0;
+	let metrics = { bodyH: 400, bodyW: 140, originX: 160, bottom: 18 };
 
 	function currentPeople() {
 		return sortDoctors(doctors.filter((doctor) => doctor.group === activeGroup));
 	}
 
-	function stopAuto() {
-		window.clearInterval(autoTimer);
-		autoTimer = 0;
+	function canAdvance() {
+		return playing && !locked && !dragging && !document.hidden && inView && people.length > 1 && !(hovering && !ignoreHover);
 	}
 
-	function startAuto() {
-		stopAuto();
-		if (reducedMotion || !inView || people.length < 2) {
-			return;
-		}
-		show(activeIndex + 1);
-		autoTimer = window.setInterval(() => {
-			show(activeIndex + 1);
-		}, autoDelay);
+	function moving() {
+		return Math.abs(target - pos) > 0.0001 || Math.abs(vel) > 0.001 || dragging;
 	}
 
-	function noteActivity(resumeAfter) {
-		stopAuto();
-		window.clearTimeout(idleTimer);
-		if (reducedMotion || !inView || people.length < 2) {
+	function needsFrame() {
+		return people.length > 1 && (canAdvance() || moving());
+	}
+
+	function kick() {
+		if (raf || !needsFrame()) {
 			return;
 		}
-		idleTimer = window.setTimeout(startAuto, resumeAfter || idleDelay);
+		lastTime = 0;
+		raf = window.requestAnimationFrame(frame);
+	}
+
+	function stopFrame() {
+		if (!raf) {
+			return;
+		}
+		window.cancelAnimationFrame(raf);
+		raf = 0;
 	}
 
 	function paintFilters() {
@@ -140,38 +177,142 @@ export function mountDoctors(root) {
 		filters.querySelectorAll("[data-gd-group]").forEach((button) => {
 			const on = button.dataset.gdGroup === activeGroup;
 			button.classList.toggle("is-active", on);
-			button.setAttribute("aria-pressed", on ? "true" : "false");
+			button.setAttribute("aria-selected", on ? "true" : "false");
+			button.tabIndex = on ? 0 : -1;
 		});
 	}
 
-	function layout(forceInstant) {
+	function paintStage() {
+		const group = doctorGroups.find((item) => item.id === activeGroup) || doctorGroups[0];
+		if (stage) {
+			stage.style.setProperty("--gd-tint", group.tint || "transparent");
+		}
+		if (eyebrow) {
+			eyebrow.textContent = group.label;
+		}
+		paintFilters();
+	}
+
+	function paintPlayback() {
+		if (!playback) {
+			return;
+		}
+		const running = playing && !locked;
+		playback.textContent = running ? "暫停" : "繼續播放";
+		playback.setAttribute("aria-pressed", running ? "true" : "false");
+		playback.disabled = people.length < 2;
+	}
+
+	function paintSteps() {
+		const off = people.length < 2;
+		if (prevButton) {
+			prevButton.disabled = off;
+		}
+		if (nextButton) {
+			nextButton.disabled = off;
+		}
+	}
+
+	function paintCount() {
+		if (!countNode) {
+			return;
+		}
+		if (!people.length) {
+			countNode.hidden = true;
+			countNode.replaceChildren();
+			return;
+		}
+		const index = mod(Math.round(target), people.length);
+		const current = document.createElement("span");
+		current.textContent = String(index + 1).padStart(2, "0");
+		const total = document.createElement("small");
+		total.textContent = "/ " + String(people.length).padStart(2, "0");
+		countNode.hidden = false;
+		countNode.replaceChildren(current, total);
+	}
+
+	function syncInfo() {
+		if (!people.length) {
+			return;
+		}
+		const doctor = people[mod(Math.round(target), people.length)];
+		if (!doctor || doctor.id === shownId) {
+			return;
+		}
+		shownId = doctor.id;
+		renderInfo(root, doctor);
+		paintCount();
+	}
+
+	function measure() {
+		const width = runway ? runway.clientWidth : 0;
+		const height = runway ? runway.clientHeight : 0;
+		const narrow = width < 720;
+		let bodyH = Math.max(160, Math.min(height * 0.81, width * (narrow ? 0.6 : 0.575)));
+		if (bodyH * 1.17 > height) {
+			bodyH = Math.max(160, height / 1.17);
+		}
+		bodyH *= 1.15;
+		const bodyW = bodyH * (850 / 2400);
+		const originX = width * (narrow ? 0.27 : 0.324);
+		const bottom = Math.min(Math.max(0, height - bodyH), Math.max(bodyH * 0.17, height * (narrow ? 0.16 : 0.089) - bodyH * 0.0365));
+		metrics = { bodyH, bodyW, originX, bottom };
+	}
+
+	function renderPose() {
 		if (!runway) {
 			return;
 		}
 		const figures = runway.querySelectorAll("[data-gd-doctor-id]");
-		const width = runway.clientWidth || 0;
+		if (!figures.length) {
+			return;
+		}
+		measure();
+		const count = people.length;
+		const unit = metrics.bodyH / 445;
+		const motionBlur = Math.min(Math.abs(vel) * (reducedMotion ? 0 : MOTION), 8) * unit;
+		const frontIndex = count ? mod(Math.round(target), count) : 0;
 		figures.forEach((figure) => {
 			const index = Number(figure.dataset.gdIndex);
-			const depth = people.length ? (index - activeIndex + people.length) % people.length : 0;
-			const previous = figure.dataset.gdDepth;
-			const snap = forceInstant || previous === undefined || previous === "" || Math.abs(depth - Number(previous)) > 2;
-			const pose = poseFor(depth, people.length, width);
-			figure.classList.toggle("is-instant", snap);
-			figure.style.width = pose.width + "px";
-			figure.style.zIndex = String(40 - depth);
-			figure.style.opacity = String(pose.opacity);
-			figure.style.filter = "blur(" + pose.blur.toFixed(2) + "px)";
-			figure.style.transform = "translate3d(" + pose.x.toFixed(1) + "px, " + pose.y.toFixed(1) + "px, 0) scale(" + pose.scale.toFixed(3) + ")";
-			figure.dataset.gdDepth = String(depth);
-			figure.classList.toggle("is-active", depth === 0);
-			figure.setAttribute("aria-pressed", depth === 0 ? "true" : "false");
-			if (snap) {
-				void figure.offsetWidth;
-				window.requestAnimationFrame(() => {
-					figure.classList.remove("is-instant");
-				});
+			const depth = count < 2 ? 0 : wrapDepth(index - pos, count);
+			let scale = 1;
+			let x = 0;
+			let y = 0;
+			let blur = motionBlur;
+			let opacity = 1;
+			let z = 4;
+			if (count > 1 && depth >= 0) {
+				scale = samplePath(PATH_SCALE, depth);
+				x = metrics.bodyH * samplePath(PATH_X, depth);
+				y = -metrics.bodyH * samplePath(PATH_Y, depth);
+				blur = samplePath(PATH_BLUR, depth) * unit + motionBlur * (depth < 1.6 ? 1 : 0.5);
+				opacity = clamp(samplePath(PATH_OPACITY, depth), 0, 1);
+				z = 200 - Math.round(depth * 10);
+			} else if (count > 1) {
+				const away = -depth;
+				scale = 1 + 0.05 * away;
+				x = -0.9 * metrics.bodyH * away;
+				y = 0;
+				opacity = 1;
+				z = 300;
+			} else {
+				x = Math.max(0, (runway.clientWidth - metrics.bodyW) / 2 - metrics.originX);
 			}
+			figure.style.left = (metrics.originX - metrics.bodyW / 2).toFixed(1) + "px";
+			figure.style.bottom = metrics.bottom.toFixed(1) + "px";
+			figure.style.width = metrics.bodyW.toFixed(1) + "px";
+			figure.style.height = metrics.bodyH.toFixed(1) + "px";
+			figure.style.zIndex = String(z);
+			figure.style.opacity = opacity.toFixed(3);
+			figure.style.visibility = opacity < 0.005 ? "hidden" : "visible";
+			figure.style.filter = blur > 0.08 ? "blur(" + blur.toFixed(2) + "px)" : "none";
+			figure.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + scale.toFixed(4) + ")";
+			figure.style.pointerEvents = depth < 0 || opacity < 0.28 ? "none" : "auto";
+			const focused = index === frontIndex;
+			figure.classList.toggle("is-active", focused);
+			figure.setAttribute("aria-pressed", focused ? "true" : "false");
 		});
+		syncInfo();
 	}
 
 	function renderRunway() {
@@ -209,30 +350,128 @@ export function mountDoctors(root) {
 			photo.alt = doctor.name;
 			photo.draggable = false;
 
-			figure.append(shadow, photo);
+			const reflect = document.createElement("span");
+			reflect.className = "gd-doctors__reflect";
+			reflect.setAttribute("aria-hidden", "true");
+			const reflectPhoto = photo.cloneNode(true);
+			reflectPhoto.alt = "";
+			reflect.append(reflectPhoto);
+
+			figure.append(reflect, shadow, photo);
 			runway.append(figure);
 		});
-		layout(true);
+		measure();
+		renderPose();
 	}
 
-	function show(index) {
+	function go(step) {
+		target += step;
+		autoAccum = 0;
+		if (reducedMotion) {
+			pos = target;
+			vel = 0;
+		}
+		kick();
+	}
+
+	function focusIndex(index) {
 		if (!people.length) {
 			return;
 		}
-		activeIndex = (index + people.length) % people.length;
-		renderInfo(root, people[activeIndex]);
-		layout(false);
+		const count = people.length;
+		let delta = mod(index - Math.round(target), count);
+		if (delta > count / 2) {
+			delta -= count;
+		}
+		target = Math.round(target) + delta;
+		locked = true;
+		playing = false;
+		autoAccum = 0;
+		if (reducedMotion) {
+			pos = target;
+			vel = 0;
+		}
+		paintPlayback();
+		kick();
+	}
+
+	function easeToward(delta) {
+		if (reducedMotion) {
+			pos = target;
+			vel = 0;
+			return;
+		}
+		if (delta <= 0.0001) {
+			return;
+		}
+		const previous = pos;
+		pos += (target - pos) * (1 - Math.exp(-delta * EASE));
+		vel = (pos - previous) / delta;
+		if (Math.abs(target - pos) < 0.0005) {
+			pos = target;
+			vel = 0;
+		}
+	}
+
+	function frame(now) {
+		const delta = lastTime ? Math.min(1 / 30, (now - lastTime) / 1000) : 0;
+		lastTime = now;
+		if (canAdvance()) {
+			autoAccum += delta;
+			if (autoAccum >= STEP_SECONDS) {
+				autoAccum = 0;
+				target += 1;
+			}
+		}
+		easeToward(delta);
+		renderPose();
+		if (needsFrame()) {
+			raf = window.requestAnimationFrame(frame);
+		} else {
+			raf = 0;
+		}
 	}
 
 	function rebuild() {
 		people = currentPeople();
-		activeIndex = 0;
-		if (people[0]) {
-			renderInfo(root, people[0]);
-		}
+		pos = 0;
+		target = 0;
+		vel = 0;
+		autoAccum = 0;
+		shownId = "";
+		locked = false;
+		playing = !reducedMotion && people.length > 1;
+		ignoreHover = false;
 		renderRunway();
-		paintFilters();
-		noteActivity();
+		paintStage();
+		paintPlayback();
+		paintSteps();
+		paintCount();
+		if (!needsFrame()) {
+			stopFrame();
+		}
+		kick();
+	}
+
+	function switchStage(groupId) {
+		if (!groupId || groupId === activeGroup) {
+			return;
+		}
+		activeGroup = groupId;
+		paintStage();
+		const reveal = () => {
+			rebuild();
+			if (runway) {
+				window.requestAnimationFrame(() => runway.classList.remove("is-swap"));
+			}
+		};
+		if (!runway || reducedMotion) {
+			reveal();
+			return;
+		}
+		runway.classList.add("is-swap");
+		window.clearTimeout(swapTimer);
+		swapTimer = window.setTimeout(reveal, 230);
 	}
 
 	if (filters) {
@@ -241,86 +480,209 @@ export function mountDoctors(root) {
 			if (!button || !filters.contains(button)) {
 				return;
 			}
-			activeGroup = button.dataset.gdGroup;
-			rebuild();
+			switchStage(button.dataset.gdGroup);
+		});
+		filters.addEventListener("keydown", (event) => {
+			const tabs = [...filters.querySelectorAll("[data-gd-group]")];
+			const index = tabs.indexOf(document.activeElement);
+			if (index < 0) {
+				return;
+			}
+			let next = -1;
+			if (event.key === "ArrowRight") {
+				next = (index + 1) % tabs.length;
+			} else if (event.key === "ArrowLeft") {
+				next = (index - 1 + tabs.length) % tabs.length;
+			}
+			if (next < 0) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			tabs[next].focus();
+			switchStage(tabs[next].dataset.gdGroup);
+		});
+	}
+
+	if (playback) {
+		playback.addEventListener("click", () => {
+			if (people.length < 2) {
+				return;
+			}
+			if (playing && !locked) {
+				playing = false;
+			} else {
+				playing = true;
+				locked = false;
+				ignoreHover = hovering;
+			}
+			autoAccum = 0;
+			paintPlayback();
+			kick();
+		});
+	}
+
+	if (prevButton) {
+		prevButton.addEventListener("click", () => {
+			if (people.length > 1) {
+				go(-1);
+			}
+		});
+	}
+
+	if (nextButton) {
+		nextButton.addEventListener("click", () => {
+			if (people.length > 1) {
+				go(1);
+			}
 		});
 	}
 
 	root.addEventListener("click", (event) => {
-		const button = event.target.closest("[data-gd-doctor-id]");
-		if (!button || !root.contains(button)) {
-			return;
-		}
 		if (suppressClick) {
 			suppressClick = false;
 			return;
 		}
-		show(Number(button.dataset.gdIndex));
-		noteActivity(4800);
-	});
-
-	root.addEventListener("pointermove", () => {
-		noteActivity();
+		const button = event.target.closest("[data-gd-doctor-id]");
+		if (button && root.contains(button)) {
+			focusIndex(Number(button.dataset.gdIndex));
+			return;
+		}
+		if (runway && event.target === runway && people.length > 1) {
+			const towardPrevious = event.clientX - runway.getBoundingClientRect().left < metrics.originX;
+			go(towardPrevious ? -1 : 1);
+		}
 	});
 
 	if (runway) {
+		runway.addEventListener("pointerenter", (event) => {
+			if (event.pointerType === "touch") {
+				return;
+			}
+			hovering = true;
+			ignoreHover = false;
+		});
+
+		runway.addEventListener("pointerleave", (event) => {
+			if (event.pointerType === "touch") {
+				return;
+			}
+			hovering = false;
+			ignoreHover = false;
+			if (!dragging && cursor) {
+				cursor.classList.remove("is-on", "is-pill", "is-drag");
+			}
+			kick();
+		});
+
+		function placeCursor(event) {
+			if (!cursor || !stage || event.pointerType === "touch") {
+				return;
+			}
+			const bounds = stage.getBoundingClientRect();
+			const runwayBounds = runway.getBoundingClientRect();
+			const overPerson = event.target.closest("[data-gd-doctor-id]");
+			const towardPrevious = event.clientX - runwayBounds.left < metrics.originX;
+			cursor.style.transform = "translate(" + (event.clientX - bounds.left) + "px, " + (event.clientY - bounds.top) + "px)";
+			cursor.classList.add("is-on");
+			cursor.classList.toggle("is-pill", Boolean(overPerson) && !(gesture && gesture.drag));
+			cursor.classList.toggle("is-drag", Boolean(gesture && gesture.drag));
+			cursor.textContent = gesture && gesture.drag ? "" : (overPerson ? "前往" : (towardPrevious ? "←" : "→"));
+		}
+
 		runway.addEventListener("pointerdown", (event) => {
 			if (event.button !== 0 || people.length < 2) {
 				return;
 			}
-			pointer = { id: event.pointerId, x: event.clientX, acc: 0, dragged: false };
-			try {
-				runway.setPointerCapture(event.pointerId);
-			} catch (error) {
-				// 仍可依後續的 pointermove 拖曳。
-			}
-			runway.classList.add("is-dragging");
-			noteActivity();
+			gesture = {
+				id: event.pointerId,
+				x: event.clientX,
+				y: event.clientY,
+				lastX: event.clientX,
+				lastTime: event.timeStamp,
+				velocity: 0,
+				start: target,
+				drag: false
+			};
 		});
 
 		runway.addEventListener("pointermove", (event) => {
-			if (!pointer || event.pointerId !== pointer.id) {
+			placeCursor(event);
+			if (!gesture || event.pointerId !== gesture.id) {
 				return;
 			}
-			const delta = event.clientX - pointer.x;
-			pointer.x = event.clientX;
-			pointer.acc += delta;
-			if (Math.abs(pointer.acc) > 8) {
-				pointer.dragged = true;
+			const dx = event.clientX - gesture.x;
+			const dy = event.clientY - gesture.y;
+			if (!gesture.drag) {
+				if (Math.hypot(dx, dy) < 8) {
+					return;
+				}
+				if (Math.abs(dy) > Math.abs(dx)) {
+					gesture = null;
+					return;
+				}
+				gesture.drag = true;
+				dragging = true;
+				runway.classList.add("is-dragging");
+				try {
+					runway.setPointerCapture(event.pointerId);
+				} catch (error) {
+					// 無法捕捉指標時，仍依後續 move 更新隊列。
+				}
 			}
-			const threshold = Math.max(64, runway.clientWidth * 0.08);
-			while (pointer.acc <= -threshold) {
-				pointer.acc += threshold;
-				show(activeIndex + 1);
-			}
-			while (pointer.acc >= threshold) {
-				pointer.acc -= threshold;
-				show(activeIndex - 1);
-			}
+			const span = Math.max(120, metrics.bodyH * 0.5);
+			target = gesture.start - dx / span;
+			const elapsed = Math.max(event.timeStamp - gesture.lastTime, 1);
+			gesture.velocity = (event.clientX - gesture.lastX) / elapsed;
+			gesture.lastX = event.clientX;
+			gesture.lastTime = event.timeStamp;
+			placeCursor(event);
+			kick();
 		});
 
-		function endDrag(event) {
-			if (!pointer || event.pointerId !== pointer.id) {
+		function endGesture(event) {
+			if (!gesture || event.pointerId !== gesture.id) {
 				return;
 			}
-			suppressClick = pointer.dragged;
-			pointer = null;
+			const ended = gesture;
+			gesture = null;
+			dragging = false;
 			runway.classList.remove("is-dragging");
-			noteActivity();
+			if (cursor) {
+				cursor.classList.remove("is-drag");
+				const bounds = runway.getBoundingClientRect();
+				const inside = event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+				if (!inside) {
+					cursor.classList.remove("is-on", "is-pill");
+				}
+			}
+			if (!ended.drag) {
+				return;
+			}
+			suppressClick = true;
+			const span = Math.max(120, metrics.bodyH * 0.5);
+			target = Math.round(target - ended.velocity * 160 / span);
+			autoAccum = 0;
+			if (reducedMotion) {
+				pos = target;
+				vel = 0;
+			}
+			kick();
 		}
 
-		runway.addEventListener("pointerup", endDrag);
-		runway.addEventListener("pointercancel", endDrag);
+		runway.addEventListener("pointerup", endGesture);
+		runway.addEventListener("pointercancel", endGesture);
 
 		runway.addEventListener("keydown", (event) => {
+			if (people.length < 2) {
+				return;
+			}
 			if (event.key === "ArrowRight" || event.key === "ArrowDown") {
 				event.preventDefault();
-				show(activeIndex + 1);
-				noteActivity();
+				go(1);
 			} else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
 				event.preventDefault();
-				show(activeIndex - 1);
-				noteActivity();
+				go(-1);
 			}
 		});
 
@@ -329,24 +691,44 @@ export function mountDoctors(root) {
 				return;
 			}
 			event.preventDefault();
-			show(activeIndex + (event.deltaX > 0 ? 1 : -1));
-			noteActivity();
+			wheelAcc += event.deltaX;
+			const now = performance.now();
+			if (Math.abs(wheelAcc) > 50 && now > wheelLock) {
+				go(wheelAcc > 0 ? 1 : -1);
+				wheelAcc = 0;
+				wheelLock = now + 360;
+			}
+			if (Math.abs(wheelAcc) > 400) {
+				wheelAcc = 0;
+			}
 		}, { passive: false });
 	}
 
 	const view = new IntersectionObserver((entries) => {
 		inView = entries.some((entry) => entry.isIntersecting);
 		if (inView) {
-			noteActivity();
-		} else {
-			window.clearTimeout(idleTimer);
-			stopAuto();
+			kick();
+		} else if (!moving()) {
+			stopFrame();
 		}
-	}, { threshold: 0.4 });
-	view.observe(root);
+	}, { threshold: 0.35 });
+	if (runway) {
+		view.observe(runway);
+	}
+
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) {
+			if (!moving()) {
+				stopFrame();
+			}
+			return;
+		}
+		kick();
+	});
 
 	window.addEventListener("resize", () => {
-		layout(true);
+		measure();
+		renderPose();
 	});
 
 	rebuild();

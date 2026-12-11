@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 好醫生｜伸展台動線校正原型</title>
+<style>
+:root{color-scheme:light;--ink:#192c34;--warm:#ece9e2;--muted:#5d6768;--stroke:#dcdedb}
+*{box-sizing:border-box}
+body{margin:0;background:#eee;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+.demo-info{background:#fff;padding:12px 22px;display:flex;gap:14px;justify-content:space-between;align-items:center;font-size:13px;border-bottom:1px solid #ddd}
+.demo-info strong{font-size:14px}.demo-info small{color:#59636a}.demo-note{font-size:12px;color:#677;text-align:right}
+.runway-layout{display:grid;grid-template-columns:minmax(305px,29%) minmax(0,1fr);min-height:670px;height:min(790px,calc(100svh - 55px));max-height:900px;overflow:hidden}
+.profile{background:#fff;padding:clamp(18px,2.2vw,42px);display:flex;flex-direction:column;min-height:0;overflow:auto;border-right:1px solid #ddd}
+.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:650;color:#52615e;margin-bottom:14px}
+.profile-photo{width:100%;aspect-ratio:1.35;object-fit:cover;object-position:center 35%;background:#d9d6cf;display:block}
+.profile-photo.is-hidden{display:none}
+.profile-placeholder{display:none;align-items:center;justify-content:center;background:#d5dedc;aspect-ratio:1.35;font-size:46px;color:#75948c}
+.profile-placeholder.is-visible{display:flex}
+.profile h1{font-size:clamp(23px,2.1vw,35px);line-height:1.25;margin:16px 0 7px}
+.profile-title{font-size:14px;line-height:1.8;margin:0;color:#4d5d60}
+.profile-tagline{font-weight:700;font-size:clamp(17px,1.6vw,24px);margin:16px 0 8px}
+.profile-reason{margin:0 0 16px;font-size:14px;line-height:1.85;color:#48565a}
+.profile-status{font-size:11px;color:#77828b;margin-top:auto;padding-top:12px;border-top:1px solid #e5e5e5}
+.stage-wrap{position:relative;min-width:0;overflow:hidden;background:linear-gradient(180deg,#f0eee8 0%,#ebe7df 62%,#e5e0d7 100%)}
+.stage-wrap::after{content:"";position:absolute;left:8%;right:0;bottom:3%;height:12%;pointer-events:none;opacity:.13;background:radial-gradient(ellipse at 53% 50%,#615849,transparent 68%);filter:blur(13px)}
+.stage-top{position:absolute;top:28px;left:32px;right:32px;display:flex;justify-content:space-between;align-items:start;gap:10px;z-index:300;pointer-events:none}
+.stage-top h2{font-size:clamp(22px,2vw,32px);margin:0;font-weight:750;letter-spacing:-.03em}.stage-top p{font-size:12px;margin:7px 0;color:#65716a}
+.stage-top small{text-align:right;font-size:12px;line-height:1.8;color:#65716a}
+.stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
+.stage.is-dragging{cursor:grabbing}
+.figure{position:absolute;left:0;bottom:0;width:min(36%,410px);height:78%;transform-origin:50% 100%;pointer-events:auto;will-change:left,bottom,transform,opacity,filter;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;outline:0}
+.figure:focus-visible:after{content:"";position:absolute;inset:14% 13% 0;outline:3px solid #256c74;border-radius:20px;pointer-events:none}
+.figure .person-photo{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;position:relative;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.06))}
+.figure .shadow{position:absolute;left:17%;right:17%;bottom:0;height:6%;background:radial-gradient(ellipse at 50% 55%,rgba(60,53,48,.33),rgba(60,53,48,.12) 37%,transparent 72%);filter:blur(7px);z-index:1;pointer-events:none}
+.figure::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-bottom:0 solid transparent}
+.controls{position:absolute;bottom:22px;right:22px;z-index:310;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.83);border:1px solid #e4e0db;padding:8px 10px;border-radius:30px;backdrop-filter:blur(8px)}
+.controls button{border:1px solid #cbd0cb;background:#fff;color:#283a3c;min-width:38px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
+.controls button:hover{background:#e2ece9}.controls button:focus-visible{outline:2px solid #1d6670;outline-offset:2px}.controls button.play{min-width:84px;border-radius:22px;font-size:12px;font-weight:700}
+.counter{font-size:12px;white-space:nowrap;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.prompt{position:absolute;left:25px;bottom:26px;z-index:305;font-size:12px;color:#616b65;background:rgba(255,255,255,.57);border-radius:5px;padding:7px 10px;pointer-events:none}
+.debug{font-size:11px;color:#5e6665;position:absolute;right:26px;top:100px;z-index:301;text-align:right;pointer-events:none;opacity:.72}
+@media(max-width:800px){.demo-info{padding:8px 12px}.demo-note{display:none}.runway-layout{display:flex;flex-direction:column;height:auto;max-height:none;min-height:0}.stage-wrap{order:0;height:420px;flex-shrink:0}.stage-top{top:18px;left:16px;right:16px}.stage-top h2{font-size:20px}.stage-top small{display:none}.figure{width:52%;height:80%}.profile{order:1;padding:20px;overflow:visible;border-right:0}.profile-photo{max-height:260px}.controls{bottom:12px;right:12px}.prompt{left:12px;bottom:20px;max-width:125px}.debug{right:16px;top:70px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.figure{will-change:auto}}
+</style>
+</head>
+<body>
+<header class="demo-info"><strong>2027 年度好醫生｜伸展台動線測試</strong><small>單獨動態測試頁，不會修改網站其他區塊</small><span class="demo-note">放到專案根目錄會自動讀取 images/doctors/warm/fullbody/ 裡的正式 WebP 照片</span></header>
+<main class="runway-layout">
+ <aside class="profile" aria-live="polite" aria-atomic="true">
+  <div class="eyebrow">2027 · 溫暖陪伴｜暖心派</div>
+  <img class="profile-photo" id="profile-img" alt="目前選取醫師的形象照" src="images/doctors/warm/profile/warm-01-profile.webp">
+  <div class="profile-placeholder" id="profile-placeholder" aria-hidden="true">✦</div>
+  <h1 id="doctor-name">黃惠鑛</h1>
+  <p class="profile-title" id="doctor-title">嘉義基督教醫院骨科部手外科主任</p>
+  <div class="profile-tagline" id="doctor-tagline">偏鄉手外科的安心靠山</div>
+  <p class="profile-reason" id="doctor-reason">中華民國骨科醫學會推薦｜返鄉嘉義服務，陪伴雲嘉地區病人接受手外科與神經重建治療，並持續走入鄉村義診。</p>
+  <p class="profile-status">只有 warm-01 使用已提供的正式資料；其他六筆是測試佔位。此頁用來校正伸展台路徑，不代表正式設計。</p>
+ </aside>
+ <section class="stage-wrap" aria-label="暖心派醫師動態伸展台">
+  <header class="stage-top"><div><h2>2027 年度好醫生</h2><p>THE GOOD DOCTORS · PORTRAIT RUNWAY</p></div><small>前景離場 → 遠景前進<br>不會整組瞬間跳位</small></header>
+  <div class="stage" id="stage" tabindex="0" aria-label="滑動、拖曳或點選醫師切換；左右方向鍵可切換人物"></div>
+  <div class="debug" id="debug">自動行進中</div>
+  <p class="prompt">可拖曳人物隊列／點選任一醫師</p>
+  <div class="controls" aria-label="人物切換控制"><button id="prev" aria-label="上一位醫師">‹</button><span class="counter" id="counter">01 / 07</span><button id="next" aria-label="下一位醫師">›</button><button id="pause" class="play">暫停動畫</button></div>
+ </section>
+</main>
+<script>
+(()=>{
+  "use strict";
+  const COUNT=7;
+  const data=Array.from({length:COUNT},(_,i)=>({
+    id:`warm-${String(i+1).padStart(2,'0')}`,
+    name:i===0?'黃惠鑛':`測試人物 ${String(i+1).padStart(2,'0')}`,
+    title:i===0?'嘉義基督教醫院骨科部手外科主任':'醫院／科別／頭銜（測試文字）',
+    tagline:i===0?'偏鄉手外科的安心靠山':'示意人物標題',
+    reason:i===0?'中華民國骨科醫學會推薦｜返鄉嘉義服務，陪伴雲嘉地區病人接受手外科與神經重建治療，並持續走入鄉村義診。':'醫學會推薦理由（示意），待加入正式資料。',
+    full:`images/doctors/warm/fullbody/warm-${String(i+1).padStart(2,'0')}-full.webp`,
+    profile:`images/doctors/warm/profile/warm-${String(i+1).padStart(2,'0')}-profile.webp`
+  }));
+  const $=sel=>document.querySelector(sel),stage=$('#stage'),counter=$('#counter'),debug=$('#debug'),pause=$('#pause');
+  const profImg=$('#profile-img'),profPlace=$('#profile-placeholder');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Positions are normalized to the stage, measured at the figures' feet.
+  // Front exit is -1, hero foreground 0, background depth 1..6, far entrance 7.
+  const anchors=[
+    {p:-1,x:-0.16,y:1.04,s:1.34,o:0,b:0},
+    {p:-.70,x:-.03,y:.99,s:1.24,o:.7,b:0},
+    {p:0,x:.235,y:.945,s:1.0,o:1,b:0},
+    {p:1,x:.495,y:.815,s:.62,o:.96,b:0},
+    {p:2,x:.655,y:.725,s:.38,o:.82,b:.5},
+    {p:3,x:.76,y:.665,s:.245,o:.66,b:1.3},
+    {p:4,x:.825,y:.625,s:.158,o:.48,b:2},
+    {p:5,x:.87,y:.605,s:.101,o:.25,b:2.7},
+    {p:6,x:.905,y:.592,s:.068,o:.02,b:3.7},
+    {p:7,x:.925,y:.585,s:.04,o:0,b:4.4}
+  ];
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  const mod=(x,m)=>(x%m+m)%m;
+  const interp=(p)=>{
+    p=clamp(p,-1,7);
+    let k=0;for(;k<anchors.length-2&&p>anchors[k+1].p;k++);
+    const a=anchors[k],b=anchors[k+1];let t=clamp((p-a.p)/(b.p-a.p),0,1);
+    // Interpolation eases the major front-to-background size jump without abrupt transitions.
+    t=t*t*(3-2*t);
+    return {x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),s:lerp(a.s,b.s,t),o:lerp(a.o,b.o,t),b:lerp(a.b,b.b,t)};
+  };
+  const silhouette=(i)=>{
+    const shades=['#556f69','#6f756b','#728580','#8a7e73','#526e87','#697e8b','#7b6f7b'];
+    const c=shades[i%shades.length];
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 660"><ellipse cx="130" cy="647" rx="32" ry="6" fill="#a49c8b" opacity=".28"/><circle cx="130" cy="76" r="43" fill="#d0b9a1"/><path d="M92 112 Q130 129 168 112 L195 345 L65 345Z" fill="${c}"/><path d="M77 142 L42 310 L69 325 L110 197 M183 142 L218 310 L190 325 L150 197" fill="${c}"/><path d="M86 345 L82 591 L121 591 L133 357 M141 357 L147 591 L187 591 L174 345" fill="#38424a"/><path d="M82 584 L70 626 Q76 644 119 640 L124 612 M148 612 L151 640 Q196 644 203 625 L185 584" fill="#22282e"/><path d="M107 117 L129 158 L155 117" fill="#f0e7df"/></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  };
+  const elems=[];
+  data.forEach((d,i)=>{
+    const fig=document.createElement('div'); fig.className='figure';fig.dataset.index=i;fig.tabIndex=0;fig.setAttribute('role','button');fig.setAttribute('aria-label',`選擇${d.name}`);
+    const shadow=document.createElement('span');shadow.className='shadow';
+    const img=document.createElement('img');img.className='person-photo';img.alt='';img.draggable=false;
+    img.onerror=()=>{img.onerror=null;img.src=silhouette(i)};
+    img.src=d.full;fig.append(shadow,img);stage.append(fig);elems.push(fig);
+    fig.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusDoctor(i)}});
+  });
+  let progress=0, target=0,last=0,playing=!reduced,dragging=false,dragMoved=false,wasVisible=true;
+  const pixelsPerDoctor=()=>Math.max(90,stage.clientWidth*.23);
+  let dragStartX=0,dragStartProgress=0,dragPointer=null,pressDoctorIndex=null;
+  let active=-1;
+  function updateProfile(idx){
+    if(idx===active)return;active=idx;const d=data[idx];
+    $('#doctor-name').textContent=d.name;$('#doctor-title').textContent=d.title;
+    $('#doctor-tagline').textContent=d.tagline;$('#doctor-reason').textContent=d.reason;
+    profImg.onerror=()=>{profImg.classList.add('is-hidden');profPlace.classList.add('is-visible')};
+    profImg.onload=()=>{profImg.classList.remove('is-hidden');profPlace.classList.remove('is-visible')};
+    profImg.src=d.profile;
+    counter.textContent=`${String(idx+1).padStart(2,'0')} / 07`;
+  }
+  const isVisible=()=>wasVisible&&!document.hidden;
+  function updatePauseButton(){pause.textContent=playing?'暫停動畫':'繼續播放'; debug.textContent=playing?'自動行進中':'已暫停，可點選醫師閱讀';}
+  function focusDoctor(i){
+    // Shift no more than half a cycle in either direction to focus the clicked figure.
+    let to=i+Math.round((progress-i)/COUNT)*COUNT;
+    if(to-progress>COUNT/2)to-=COUNT; if(to-progress< -COUNT/2)to+=COUNT;
+    target=to;playing=false;updatePauseButton();
+    updateProfile(i);
+  }
+  function moveStep(delta){focusDoctor(mod(Math.round(target)+delta,COUNT))}
+  $('#prev').addEventListener('click',()=>moveStep(-1));
+  $('#next').addEventListener('click',()=>moveStep(1));
+  pause.addEventListener('click',()=>{playing=!playing;if(playing)target=progress;updatePauseButton()});
+  stage.addEventListener('keydown',e=>{if(e.target!==stage)return;if(e.key==='ArrowRight'){e.preventDefault();moveStep(1)}if(e.key==='ArrowLeft'){e.preventDefault();moveStep(-1)}});
+  stage.addEventListener('pointerdown',e=>{if(e.button!==0)return;dragging=true;dragMoved=false;dragStartX=e.clientX;dragStartProgress=target;dragPointer=e.pointerId;pressDoctorIndex=e.target.closest?.('.figure')?.dataset.index ?? null;stage.setPointerCapture?.(e.pointerId);stage.classList.add('is-dragging')});
+  stage.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==dragPointer)return;const dx=e.clientX-dragStartX;if(Math.abs(dx)>7)dragMoved=true;if(dragMoved){target=dragStartProgress-dx/pixelsPerDoctor();playing=false;updatePauseButton()}});
+  function finishDrag(e){if(!dragging||e.pointerId!==dragPointer)return;dragging=false;stage.classList.remove('is-dragging');if(!dragMoved&&pressDoctorIndex!==null){focusDoctor(Number(pressDoctorIndex))}else if(dragMoved){target=Math.round(target);updateProfile(mod(target,COUNT));}dragPointer=null;pressDoctorIndex=null;}
+  stage.addEventListener('pointerup',finishDrag);stage.addEventListener('pointercancel',e=>{dragging=false;dragPointer=null;stage.classList.remove('is-dragging');target=Math.round(target)});
+  stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>1){target+=e.deltaX/pixelsPerDoctor();playing=false;updatePauseButton();e.preventDefault()}},{passive:false});
+  if('IntersectionObserver' in window){new IntersectionObserver(es=>{wasVisible=es[0]?.isIntersecting??true},{threshold:.12}).observe(stage)}
+  updateProfile(0);updatePauseButton();
+  function tick(ts){
+    if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+    if(playing&&!dragging&&isVisible())target+=dt/6.4;
+    // Smoothly approach the target while preserving continuous auto motion.
+    const gain=1-Math.exp(-12*dt);
+    progress+=((target-progress)*gain);
+    for(let i=0;i<COUNT;i++){
+      let depth=i-progress;
+      while(depth< -1)depth+=COUNT;
+      while(depth>=COUNT)depth-=COUNT;
+      const v=interp(depth),el=elems[i];
+      el.style.left=`${(v.x*100).toFixed(3)}%`;
+      el.style.bottom=`${((1-v.y)*100).toFixed(3)}%`;
+      el.style.transform=`translateX(-50%) scale(${v.s.toFixed(4)})`;
+      el.style.opacity=v.o.toFixed(3);
+      el.style.filter=`blur(${v.b.toFixed(2)}px)`;
+      el.style.zIndex=String(Math.round(400-depth*20));
+      el.style.pointerEvents=v.o>.20?'auto':'none';
+    }
+    if(playing&&!dragging){updateProfile(mod(Math.round(progress),COUNT))}
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
