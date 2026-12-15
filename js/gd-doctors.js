@@ -48,6 +48,7 @@ function renderMore(root, doctor) {
 }
 
 function renderInfo(root, doctor) {
+	text(root, "specialty", doctor.specialty);
 	text(root, "name", doctor.name);
 	text(root, "title", doctor.title);
 	text(root, "tagline", doctor.tagline);

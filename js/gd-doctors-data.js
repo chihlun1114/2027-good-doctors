@@ -22,6 +22,7 @@ const warmFootInset = {
 
 const warmTests = [
 	{
+		specialty: "骨科",
 		name: "黃惠鑛",
 		title: "嘉義基督教醫院骨科部手外科主任",
 		tagline: "偏鄉手外科的安心靠山",
@@ -31,6 +32,7 @@ const warmTests = [
 		articleUrl: ""
 	},
 	{
+		specialty: "感染科",
 		name: "胡婉妍",
 		title: "台大醫院內科部感染科主治醫師",
 		tagline: "守護脆弱生命的疾病偵探",
@@ -40,6 +42,7 @@ const warmTests = [
 		articleUrl: ""
 	},
 	{
+		specialty: "婦產科",
 		name: "林芯伃",
 		title: "台大醫院雲林分院婦產部主任",
 		tagline: "高危妊娠與遺傳診斷的把關人",
@@ -49,6 +52,7 @@ const warmTests = [
 		articleUrl: ""
 	},
 	{
+		specialty: "中醫科",
 		name: "林舜穀",
 		title: "台北市立聯合醫院仁愛院區中醫科主治醫師",
 		tagline: "陪伴失能家庭的暖心中醫",
@@ -58,6 +62,7 @@ const warmTests = [
 		articleUrl: ""
 	},
 	{
+		specialty: "神經內科",
 		name: "蔡孟翰",
 		title: "高雄長庚醫院神經內科部副部長",
 		tagline: "陪癲癇病友走向自立的賦能者",
@@ -67,6 +72,7 @@ const warmTests = [
 		articleUrl: ""
 	},
 	{
+		specialty: "兒科",
 		name: "林湘瑜",
 		title: "中國醫藥大學兒童醫院新生兒科主任",
 		tagline: "早產兒醫病溝通的關鍵推手",
@@ -76,6 +82,7 @@ const warmTests = [
 		articleUrl: ""
 	},
 	{
+		specialty: "重症醫學科",
 		name: "蘇珉一",
 		title: "台東馬偕紀念醫院內科加護病房主任",
 		tagline: "為離島末期病人打通返鄉路",
