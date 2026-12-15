@@ -23,43 +23,38 @@ function image(root, field, src, alt) {
 	}
 }
 
-function renderLinks(root, doctor) {
-	const box = root.querySelector("[data-gd-field='links']");
-	if (!box) {
+function renderMore(root, doctor) {
+	const more = root.querySelector("[data-gd-field='more']");
+	if (!more) {
 		return;
 	}
-	box.replaceChildren();
-
-	const items = [
-		{ label: "YouTube Podcast", url: doctor.youtubeUrl },
-		{ label: "長篇報導", url: doctor.articleUrl }
-	].filter((item) => item.url);
-
-	if (!items.length) {
-		box.hidden = true;
+	const url = doctor.articleUrl || "";
+	if (!doctor.interview && !url) {
+		more.hidden = true;
+		more.removeAttribute("href");
 		return;
 	}
-
-	box.hidden = false;
-	items.forEach((item) => {
-		const link = document.createElement("a");
-		link.href = item.url;
-		link.target = "_blank";
-		link.rel = "noopener";
-		link.textContent = item.label;
-		box.append(link);
-	});
+	more.hidden = false;
+	more.textContent = "閱讀更多";
+	if (url) {
+		more.href = url;
+		more.target = "_blank";
+		more.rel = "noopener";
+	} else {
+		more.removeAttribute("href");
+		more.removeAttribute("target");
+		more.removeAttribute("rel");
+	}
 }
 
 function renderInfo(root, doctor) {
-	const group = doctorGroups.find((item) => item.id === doctor.group);
-	text(root, "group", doctor.groupLabel || (group ? group.label : ""));
 	text(root, "name", doctor.name);
 	text(root, "title", doctor.title);
 	text(root, "tagline", doctor.tagline);
+	text(root, "recommender", doctor.recommender);
 	text(root, "recommendation", doctor.recommendation);
 	image(root, "profile", doctor.profileImage, doctor.name + "半身照");
-	renderLinks(root, doctor);
+	renderMore(root, doctor);
 }
 
 function sortDoctors(list) {
