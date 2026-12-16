@@ -7,8 +7,9 @@
 }
 
 .gd-archive__inner {
-	max-width: 1400px;
+	max-width: 1320px;
 	margin: 0 auto;
+	padding: 0 108px;
 }
 
 .gd-archive__heading {
@@ -19,15 +20,13 @@
 	margin: 0 0 40px;
 }
 
-/* slick-list 左右各 50px（centerPadding）。向外撐 50px，再裁掉外側的 clone。 */
 .gd-archive__slider {
 	position: relative;
-	margin: 0 -50px;
+	margin: 0;
 }
 
 .gd-archive__slider .slick-list {
 	overflow: hidden;
-	clip-path: inset(0 50px);
 }
 
 .gd-archive__link {
@@ -129,29 +128,31 @@
 	background: #e60020;
 }
 
-@media (max-width: 1700px) {
+@media (max-width: 767px) {
+	.gd-archive__inner {
+		padding: 0 16px;
+	}
+
+	.gd-archive__heading {
+		font-size: 28px;
+		margin: 0 0 20px;
+	}
+
 	.gd-archive__slider .slick-prev {
-		left: 56px;
+		left: 4px;
 	}
 
 	.gd-archive__slider .slick-next {
-		right: 56px;
+		right: 4px;
 	}
 
 	.gd-archive__slider .slick-arrow {
-		width: 40px;
+		width: 36px;
 	}
 
 	.gd-archive__slider .slick-arrow::before {
-		width: 28px;
-		height: 28px;
-	}
-}
-
-@media (max-width: 640px) {
-	.gd-archive__heading {
-		font-size: 28px;
-		margin: 0 0 20px 20px;
+		width: 22px;
+		height: 22px;
 	}
 
 	.gd-archive__slider .slick-dots {
