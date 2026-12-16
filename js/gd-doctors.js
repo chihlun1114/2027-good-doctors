@@ -583,7 +583,7 @@ export function mountDoctors(root) {
 			cursor.classList.add("is-on");
 			cursor.classList.toggle("is-pill", Boolean(overPerson) && !(gesture && gesture.drag));
 			cursor.classList.toggle("is-drag", Boolean(gesture && gesture.drag));
-			cursor.textContent = gesture && gesture.drag ? "" : (overPerson ? "前往" : (towardPrevious ? "←" : "→"));
+			cursor.textContent = gesture && gesture.drag ? "" : (overPerson ? "GO" : (towardPrevious ? "←" : "→"));
 		}
 
 		runway.addEventListener("pointerdown", (event) => {

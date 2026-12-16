@@ -1,91 +1,160 @@
+/* 歷屆好醫師。結構對應 series-slider：中央主圖放大，左右各半張被蓋住。 */
+
 .gd-archive {
-	background: #e6e6e6;
-	padding: 64px 0 56px;
+	overflow-x: clip;
+	background: #d1d1d1;
+	padding: 8% 0 15%;
 }
 
-.gd-archive h2 {
-	text-align: center;
-	font-size: clamp(28px, 3vw, 36px);
+.gd-archive__inner {
+	max-width: 1400px;
+	margin: 0 auto;
+}
+
+.gd-archive__heading {
+	font-size: 48px;
 	font-weight: 700;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.02em;
+	line-height: 1.2;
+	margin: 0 0 40px;
 }
 
-.gd-archive__track {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 16px;
-	align-items: end;
-	max-width: 1100px;
-	margin: 36px auto 0;
-	padding: 0 24px;
+/* slick-list 左右各 50px（centerPadding）。向外撐 50px，再裁掉外側的 clone。 */
+.gd-archive__slider {
+	position: relative;
+	margin: 0 -50px;
 }
 
-.gd-archive__card {
-	min-width: 0;
+.gd-archive__slider .slick-list {
+	overflow: hidden;
+	clip-path: inset(0 50px);
 }
 
-.gd-archive__card.is-featured {
-	transform: translateY(-12px);
+.gd-archive__link {
+	display: block;
+	position: relative;
+	height: auto;
+	aspect-ratio: 1 / 0.8336;
+	outline: none;
+	z-index: 1;
 }
 
-.gd-archive__visual {
-	min-height: 180px;
-	background: #cfcfcf;
-	color: #4d4d4d;
-	font-size: 14px;
-	letter-spacing: 0.06em;
+.gd-archive__slider .slick-center {
+	z-index: 3;
 }
 
-.gd-archive__card.is-featured .gd-archive__visual {
-	min-height: 250px;
-	background: #b7b7b7;
+.gd-archive__img {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 100%;
+	height: 70.2%;
+	transform: translate(-50%, -50%);
+	background: #999 center / cover no-repeat;
+	transition: width 0.3s ease, height 0.3s ease;
 }
 
-.gd-archive__year {
-	margin-top: 12px;
-	font-size: 28px;
-	font-weight: 800;
-	line-height: 1;
+.gd-archive__slider .slick-center .gd-archive__img {
+	width: 148.7%;
+	height: 100%;
 }
 
-.gd-archive__caption {
-	margin-top: 6px;
-	font-size: 14px;
-	line-height: 1.6;
+.gd-archive__slider .slick-arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 5;
+	width: 60px;
+	height: 90px;
+	margin-top: -45px;
+	font-size: 0;
+	color: transparent;
+	background: none;
+	border: 0;
+	cursor: pointer;
 }
 
-@media (max-width: 1023px) {
-	.gd-archive__track {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		align-items: stretch;
+.gd-archive__slider .slick-arrow::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 46px;
+	height: 46px;
+	border-top: 2px solid #fff;
+	border-left: 2px solid #fff;
+}
+
+.gd-archive__slider .slick-prev {
+	left: -79px;
+}
+
+.gd-archive__slider .slick-prev::before {
+	transform: translate(-30%, -50%) rotate(-45deg);
+}
+
+.gd-archive__slider .slick-next {
+	right: -79px;
+}
+
+.gd-archive__slider .slick-next::before {
+	transform: translate(-70%, -50%) rotate(135deg);
+}
+
+.gd-archive__slider .slick-dots {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	list-style: none;
+	margin: 56px 0 0;
+	padding: 0;
+}
+
+.gd-archive__slider .slick-dots li {
+	line-height: 0;
+}
+
+.gd-archive__slider .slick-dots button {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	border: 0;
+	padding: 0;
+	font-size: 0;
+	color: transparent;
+	background: #fff;
+	cursor: pointer;
+}
+
+.gd-archive__slider .slick-dots .slick-active button {
+	background: #e60020;
+}
+
+@media (max-width: 1700px) {
+	.gd-archive__slider .slick-prev {
+		left: 56px;
 	}
 
-	.gd-archive__card.is-featured {
-		transform: none;
+	.gd-archive__slider .slick-next {
+		right: 56px;
 	}
 
-	.gd-archive__card.is-featured .gd-archive__visual,
-	.gd-archive__visual {
-		min-height: 180px;
+	.gd-archive__slider .slick-arrow {
+		width: 40px;
+	}
+
+	.gd-archive__slider .slick-arrow::before {
+		width: 28px;
+		height: 28px;
 	}
 }
 
-@media (max-width: 767px) {
-	.gd-archive {
-		padding: 40px 0 36px;
+@media (max-width: 640px) {
+	.gd-archive__heading {
+		font-size: 28px;
+		margin: 0 0 20px 20px;
 	}
 
-	.gd-archive__track {
-		gap: 12px;
-		padding: 0 16px;
-	}
-
-	.gd-archive__visual,
-	.gd-archive__card.is-featured .gd-archive__visual {
-		min-height: 120px;
-	}
-
-	.gd-archive__year {
-		font-size: 22px;
+	.gd-archive__slider .slick-dots {
+		margin-top: 28px;
 	}
 }
