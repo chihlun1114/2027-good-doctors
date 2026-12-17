@@ -534,6 +534,78 @@ export function mountDoctors(root) {
 		});
 	}
 
+	const mobileInfo = window.matchMedia("(max-width: 1023px)");
+	const infoPanel = root.querySelector(".gd-doctors__info");
+	let infoOpen = false;
+
+	function isMobileInfo() {
+		return mobileInfo.matches;
+	}
+
+	function openInfo() {
+		if (!isMobileInfo() || !infoPanel) {
+			return;
+		}
+		infoOpen = true;
+		root.classList.add("is-info-open");
+		infoPanel.setAttribute("role", "dialog");
+		infoPanel.setAttribute("aria-modal", "true");
+		document.documentElement.classList.add("gd-doctors-info-open");
+	}
+
+	function closeInfo() {
+		if (!infoOpen) {
+			return;
+		}
+		infoOpen = false;
+		root.classList.remove("is-info-open");
+		if (infoPanel) {
+			infoPanel.removeAttribute("role");
+			infoPanel.removeAttribute("aria-modal");
+		}
+		document.documentElement.classList.remove("gd-doctors-info-open");
+	}
+
+	function revealDoctor(index) {
+		focusIndex(index);
+		const doctor = people[mod(index, people.length)];
+		if (doctor) {
+			shownId = doctor.id;
+			renderInfo(root, doctor);
+			paintCount();
+		}
+		if (isMobileInfo()) {
+			openInfo();
+		}
+	}
+
+	root.addEventListener("click", (event) => {
+		if (infoOpen && isMobileInfo()) {
+			closeInfo();
+			event.stopPropagation();
+			return;
+		}
+	}, true);
+
+	document.addEventListener("click", (event) => {
+		if (!infoOpen || root.contains(event.target)) {
+			return;
+		}
+		closeInfo();
+	});
+
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape") {
+			closeInfo();
+		}
+	});
+
+	mobileInfo.addEventListener("change", () => {
+		if (!isMobileInfo()) {
+			closeInfo();
+		}
+	});
+
 	root.addEventListener("click", (event) => {
 		if (suppressClick) {
 			suppressClick = false;
@@ -541,7 +613,7 @@ export function mountDoctors(root) {
 		}
 		const button = event.target.closest("[data-gd-doctor-id]");
 		if (button && root.contains(button)) {
-			focusIndex(Number(button.dataset.gdIndex));
+			revealDoctor(Number(button.dataset.gdIndex));
 			return;
 		}
 		if (runway && event.target === runway && people.length > 1) {

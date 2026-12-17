@@ -1,5 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&display=swap");
 
+html.gd-doctors-info-open {
+	overflow: hidden;
+}
+
 .gd-doctors {
 	background: #3e356b;
 	color: #1c1c1c;
@@ -12,6 +16,10 @@
 	align-items: stretch;
 	height: 900px;
 	overflow: hidden;
+}
+
+.gd-doctors__close {
+	display: none;
 }
 
 .gd-doctors__info {
@@ -451,11 +459,75 @@
 	}
 
 	.gd-doctors__info {
-		--gd-info-pad: 24px;
-		order: 2;
+		display: none;
+	}
+
+	.gd-doctors.is-info-open::before {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: 40;
+		background: rgba(28, 24, 48, 0.55);
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__info {
+		--gd-info-pad: 40px;
+		display: block;
+		position: fixed;
+		z-index: 41;
+		top: 50%;
+		left: 50%;
+		width: min(440px, calc(100vw - 32px));
+		max-height: calc(100svh - 24px);
 		height: auto;
-		margin: 0 16px;
-		padding: 18px 0 32px;
+		margin: 0;
+		padding: 4px 0 18px;
+		overflow: auto;
+		transform: translate(-50%, -50%);
+		box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: absolute;
+		top: 2px;
+		right: 4px;
+		z-index: 2;
+		width: 40px;
+		height: 40px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: #1c1c1c;
+		font-size: 32px;
+		font-weight: 400;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__specialty {
+		margin-top: 40px;
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__photo {
+		margin-top: 8px;
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__recommender {
+		margin-top: 10px;
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__recommendation {
+		margin-top: 6px;
+		font-size: 20px;
+		line-height: 1.5;
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__more {
+		margin-top: 12px;
 	}
 
 	.gd-doctors__stage-head {
