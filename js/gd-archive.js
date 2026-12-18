@@ -6,7 +6,7 @@
 	}
 	$(slider).slick({
 		centerMode: true,
-		centerPadding: "50px",
+		centerPadding: "0px",
 		slidesToShow: 3,
 		infinite: true,
 		dots: true,
