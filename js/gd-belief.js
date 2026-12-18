@@ -91,7 +91,7 @@ function mountChain(root, reduce) {
 	}, { threshold: [0, 0.55, 1] }).observe(act);
 }
 
-function mountBlobs(root, reduce) {
+export function mountClouds(root, reduce) {
 	const blobs = [...root.querySelectorAll("[data-gd-blob]")];
 	if (!blobs.length) {
 		return;
@@ -241,6 +241,6 @@ export function mountBelief(root) {
 	mountJudges(root);
 	mountNumbers(root, reduce);
 	mountChain(root, reduce);
-	mountBlobs(root, reduce);
+	mountClouds(root, reduce);
 	mountPin(root, [...root.querySelectorAll(".gd-belief__panel")], reduce);
 }

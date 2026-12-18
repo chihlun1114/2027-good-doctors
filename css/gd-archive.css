@@ -1,12 +1,28 @@
-/* 歷屆好醫師。結構對應 series-slider：中央主圖放大，左右各半張被蓋住。 */
+/* 歷屆好醫師。桌機中央主圖略放大；手機才把中央放大到左右各露出一半。底圖與第一區塊同一組流動雲彩。 */
 
 .gd-archive {
-	overflow-x: clip;
-	background: #d1d1d1;
+	--gd-b1: #9a8de0;
+	--gd-b2: #f4b3dc;
+	--gd-b3: #7fa2f4;
+	--gd-b4: #fbf7fd;
+	--gd-b5: #c08be8;
+	position: relative;
+	overflow: hidden;
+	background: #d8d3dc;
 	padding: 8% 0 15%;
 }
 
+.gd-archive__bg {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	z-index: 0;
+	background: #d8d3dc;
+}
+
 .gd-archive__inner {
+	position: relative;
+	z-index: 1;
 	max-width: 1320px;
 	margin: 0 auto;
 	padding: 0 108px;
@@ -147,11 +163,11 @@
 	width: 10px;
 	height: 10px;
 	border-radius: 50%;
-	border: 0;
+	border: 1.5px solid #fff;
 	padding: 0;
 	font-size: 0;
 	color: transparent;
-	background: #fff;
+	background: transparent;
 	cursor: pointer;
 }
 
@@ -160,7 +176,8 @@
 }
 
 .gd-archive__slider .slick-dots .slick-active button {
-	background: #e60020;
+	background: #fff;
+	border-color: #fff;
 }
 
 @media (max-width: 767px) {
@@ -184,6 +201,10 @@
 
 	.gd-archive__year::after {
 		content: none;
+	}
+
+	.gd-archive__slider .slick-center .gd-archive__img {
+		width: 200%;
 	}
 
 	.gd-archive__slider .slick-prev {
