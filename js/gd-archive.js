@@ -11,6 +11,16 @@
 		infinite: true,
 		dots: true,
 		arrows: true,
-		speed: 300
+		speed: 300,
+		responsive: [
+			{
+				breakpoint: 768,
+				settings: {
+					centerMode: true,
+					centerPadding: "0px",
+					slidesToShow: 3
+				}
+			}
+		]
 	});
 })(jQuery);

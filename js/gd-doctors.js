@@ -70,6 +70,7 @@ const PATH_X = [0, 0.416, 0.643, 0.822, 0.948, 1.067, 1.17];
 const PATH_Y = [0, 0.126, 0.22, 0.265, 0.299, 0.303, 0.305];
 const PATH_BLUR = [0, 0, 0.3, 1.4, 4, 6.5, 7.5];
 const PATH_OPACITY = [1, 1, 1, 0.95, 0.62, 0.36, 0];
+const PATH_OPACITY_NARROW = [1, 1, 1, 0.95, 0.62, 0, 0];
 
 function clamp(value, min, max) {
 	return Math.min(max, Math.max(min, value));
@@ -244,7 +245,7 @@ export function mountDoctors(root) {
 		const width = runway ? runway.clientWidth : 0;
 		const height = runway ? runway.clientHeight : 0;
 		const narrow = width < 720;
-		let bodyH = Math.max(160, Math.min(height * 0.81, width * (narrow ? 0.6 : 0.575)));
+		let bodyH = Math.max(160, Math.min(height * 0.81, width * (narrow ? 0.9 : 0.575)));
 		if (bodyH * 1.17 > height) {
 			bodyH = Math.max(160, height / 1.17);
 		}
@@ -252,7 +253,16 @@ export function mountDoctors(root) {
 		const bodyW = bodyH * (850 / 2400);
 		const originX = width * (narrow ? 0.27 : 0.324);
 		const bottom = Math.min(Math.max(0, height - bodyH), Math.max(bodyH * 0.17, height * (narrow ? 0.16 : 0.089) - bodyH * 0.0365));
-		metrics = { bodyH, bodyW, originX, bottom };
+		let xScale = 1;
+		if (narrow) {
+			const reach = samplePath(PATH_X, 4);
+			const half = bodyW * samplePath(PATH_SCALE, 4) / 2;
+			const available = width - 10 - originX - half;
+			if (reach > 0 && reach * bodyH > available) {
+				xScale = Math.max(0.42, available / (bodyH * reach));
+			}
+		}
+		metrics = { bodyH, bodyW, originX, bottom, narrow, xScale };
 	}
 
 	function renderPose() {
@@ -279,10 +289,10 @@ export function mountDoctors(root) {
 			let z = 4;
 			if (count > 1 && depth >= 0) {
 				scale = samplePath(PATH_SCALE, depth);
-				x = metrics.bodyH * samplePath(PATH_X, depth);
+				x = metrics.bodyH * samplePath(PATH_X, depth) * metrics.xScale;
 				y = -metrics.bodyH * samplePath(PATH_Y, depth);
 				blur = samplePath(PATH_BLUR, depth) * unit + motionBlur * (depth < 1.6 ? 1 : 0.5);
-				opacity = clamp(samplePath(PATH_OPACITY, depth), 0, 1);
+				opacity = clamp(samplePath(metrics.narrow ? PATH_OPACITY_NARROW : PATH_OPACITY, depth), 0, 1);
 				z = 200 - Math.round(depth * 10);
 			} else if (count > 1) {
 				const away = -depth;

@@ -14,7 +14,7 @@ html.gd-doctors-info-open {
 	display: grid;
 	grid-template-columns: minmax(300px, 28.5%) minmax(0, 1fr);
 	align-items: stretch;
-	height: 900px;
+	height: 720px;
 	overflow: hidden;
 }
 
@@ -234,7 +234,7 @@ html.gd-doctors-info-open {
 	align-self: stretch;
 	width: 100%;
 	min-width: 0;
-	min-height: 620px;
+	min-height: 0;
 	height: auto;
 	margin: 0;
 	overflow: visible;
