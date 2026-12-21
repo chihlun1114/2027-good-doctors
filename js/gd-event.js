@@ -12,31 +12,36 @@ export const FORUM_DATE = {
 	day: 7
 };
 
-const SPEED_PX = 32;
+const SPEED_PX = 20;
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
 /**
- * 照片路徑：images/forum/forum-photo-01.webp … forum-photo-10.webp
- * 資訊卡維持原本位置：第一列第 3 張、第二列第 2 張。
- * forum-photo-11.webp … forum-photo-14.webp 先保留在資料夾，尚未排入輪播。
+ * 固定序列，不做隨機排序。每列 8 張：6 張照片 + 2 張資訊卡。
+ * 循環排列下，連續照片不超過 3 張；上下列資訊卡節奏不同。
+ * 照片使用 forum-photo-01.webp … forum-photo-12.webp。
+ * forum-photo-13.webp、forum-photo-14.webp 先保留，避免一列超過 10 張後拉長照片間隔。
  * type: "photo" | "info"
  */
 export const FORUM_ROWS = {
 	left: [
+		{ type: "info" },
 		{ type: "photo", src: "images/forum/forum-photo-01.webp", label: "論壇活動照片 01" },
 		{ type: "photo", src: "images/forum/forum-photo-02.webp", label: "論壇活動照片 02" },
-		{ type: "info" },
 		{ type: "photo", src: "images/forum/forum-photo-03.webp", label: "論壇活動照片 03" },
+		{ type: "info" },
 		{ type: "photo", src: "images/forum/forum-photo-04.webp", label: "論壇活動照片 04" },
-		{ type: "photo", src: "images/forum/forum-photo-05.webp", label: "論壇活動照片 05" }
+		{ type: "photo", src: "images/forum/forum-photo-05.webp", label: "論壇活動照片 05" },
+		{ type: "photo", src: "images/forum/forum-photo-06.webp", label: "論壇活動照片 06" }
 	],
 	right: [
-		{ type: "photo", src: "images/forum/forum-photo-06.webp", label: "論壇活動照片 06" },
-		{ type: "info" },
 		{ type: "photo", src: "images/forum/forum-photo-07.webp", label: "論壇活動照片 07" },
+		{ type: "info" },
 		{ type: "photo", src: "images/forum/forum-photo-08.webp", label: "論壇活動照片 08" },
 		{ type: "photo", src: "images/forum/forum-photo-09.webp", label: "論壇活動照片 09" },
-		{ type: "photo", src: "images/forum/forum-photo-10.webp", label: "論壇活動照片 10" }
+		{ type: "photo", src: "images/forum/forum-photo-10.webp", label: "論壇活動照片 10" },
+		{ type: "info" },
+		{ type: "photo", src: "images/forum/forum-photo-11.webp", label: "論壇活動照片 11" },
+		{ type: "photo", src: "images/forum/forum-photo-12.webp", label: "論壇活動照片 12" }
 	]
 };
 
@@ -171,9 +176,33 @@ function buildRow(row, items, reduce) {
 
 	const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
 	const shift = group.getBoundingClientRect().width + gap;
+	const duration = shift / SPEED_PX;
 	track.style.setProperty("--gd-shift", shift.toFixed(2) + "px");
-	track.style.animationDuration = (shift / SPEED_PX).toFixed(2) + "s";
+	track.style.animationDuration = duration.toFixed(2) + "s";
+	track.style.animationDelay = startDelay(track, row, direction, shift, duration);
 	track.classList.add(direction === "right" ? "is-right" : "is-left", "is-ready");
+}
+
+function startDelay(track, row, direction, shift, duration) {
+	const view = row.getBoundingClientRect();
+	const cards = [...track.querySelectorAll(".gd-event__card--info")];
+	const steps = 60;
+	for (let index = 0; index <= steps; index += 1) {
+		const progress = index / steps;
+		const translate = direction === "right" ? -shift * (1 - progress) : -shift * progress;
+		track.style.transform = "translate3d(" + translate.toFixed(2) + "px,0,0)";
+		const visible = cards.some((card) => {
+			const box = card.getBoundingClientRect();
+			const overlap = Math.min(box.right, view.right) - Math.max(box.left, view.left);
+			return overlap >= Math.min(box.width * 0.45, view.width * 0.4);
+		});
+		if (visible) {
+			track.style.transform = "";
+			return (-progress * duration).toFixed(2) + "s";
+		}
+	}
+	track.style.transform = "";
+	return "0s";
 }
 
 function armInfoCards(root, reduce) {
