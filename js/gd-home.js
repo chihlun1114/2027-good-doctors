@@ -1,6 +1,7 @@
 import { mountBelief, mountClouds } from "./gd-belief.js";
 import { mountDoctors } from "./gd-doctors.js";
 import { mountPodcast } from "./gd-podcast.js";
+import { mountForum } from "./gd-event.js";
 
 /**
  * 首頁骨架啟動。
@@ -10,3 +11,4 @@ mountBelief(document.querySelector("[data-gd-belief]"));
 mountClouds(document.querySelector(".gd-archive"), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 mountDoctors(document.querySelector("[data-gd-doctors]"));
 mountPodcast(document.querySelector("[data-gd-podcast]"));
+mountForum(document.querySelector("[data-gd-forum]"), window.matchMedia("(prefers-reduced-motion: reduce)").matches);

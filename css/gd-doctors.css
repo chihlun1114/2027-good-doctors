@@ -189,9 +189,9 @@ html.gd-doctors-info-open {
 .gd-doctors__stage h2 {
 	margin: 0;
 	text-align: center;
-	font-size: clamp(24px, 3.4vw, 42px);
-	font-weight: 700;
-	letter-spacing: 0.04em;
+	font-size: clamp(26px, 3vw, 36px);
+	font-weight: 800;
+	letter-spacing: 0.06em;
 	line-height: 1.2;
 }
 
@@ -459,9 +459,25 @@ html.gd-doctors-info-open {
 	font-size: 15px;
 }
 
+@media (min-width: 1024px) {
+	.gd-doctors__controls,
+	.gd-doctors__eyebrow {
+		display: none;
+	}
+}
+
 @media (max-width: 1023px) {
 	.gd-doctors {
 		padding-left: 0;
+	}
+
+	.gd-doctors__controls {
+		left: 50%;
+		transform: translateX(-50%);
+	}
+
+	.gd-doctors__eyebrow {
+		display: none;
 	}
 
 	.gd-doctors__board {
@@ -591,6 +607,11 @@ html.gd-doctors-info-open {
 
 	.gd-doctors__runway {
 		min-height: 62vh;
+	}
+
+	.gd-doctors__stage h2 {
+		font-size: 22px;
+		letter-spacing: 0.02em;
 	}
 
 	.gd-doctors__info {
