@@ -90,8 +90,7 @@
 	transform-origin: 50% 0;
 }
 
-.gd-belief__dots,
-.gd-belief__hint {
+.gd-belief__dots {
 	display: none;
 }
 
@@ -590,21 +589,6 @@
 	.gd-belief.is-pin .gd-belief__dots i.is-on {
 		opacity: 0.9;
 		transform: scale(1.35);
-	}
-
-	.gd-belief.is-pin .gd-belief__hint {
-		display: block;
-		position: absolute;
-		z-index: 3;
-		right: max(24px, env(safe-area-inset-right, 0px));
-		bottom: 22px;
-		font-size: 0.75rem;
-		color: var(--gd-ink-soft);
-		letter-spacing: 0.08em;
-	}
-
-	.gd-belief.is-pin.is-act3 .gd-belief__hint {
-		display: none;
 	}
 
 	.gd-belief.is-pin .gd-belief__txt { font-size: clamp(13px, 1.85vh, 16px); }

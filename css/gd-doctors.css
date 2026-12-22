@@ -204,10 +204,21 @@ html.gd-doctors-info-open {
 }
 
 .gd-doctors__filter {
+	--gd-hx: 28%;
+	--gd-hy: 14%;
+	position: relative;
+	isolation: isolate;
 	padding: 0.4em 1.15em;
-	border: 1px solid #f4f1ea;
+	border: 0;
 	border-radius: 999px;
-	background: transparent;
+	background: linear-gradient(145deg, rgba(255, 255, 255, 0.27), rgba(255, 255, 255, 0.16) 55%, rgba(255, 255, 255, 0.23));
+	-webkit-backdrop-filter: blur(3px) saturate(1.2);
+	backdrop-filter: blur(3px) saturate(1.2);
+	box-shadow:
+		inset 2px 2px 1px 0 rgba(255, 255, 255, 0.5),
+		inset -1px -1px 1px 1px rgba(255, 255, 255, 0.5),
+		0 6px 6px rgba(42, 37, 82, 0.16),
+		0 0 20px rgba(42, 37, 82, 0.1);
 	color: #f4f1ea;
 	font: inherit;
 	font-size: clamp(14px, 1.7vw, 22px);
@@ -216,16 +227,50 @@ html.gd-doctors-info-open {
 	line-height: 1.2;
 	cursor: pointer;
 	white-space: nowrap;
-	transition: background 0.25s, color 0.25s;
+	transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+.gd-doctors__filter span {
+	position: relative;
+	z-index: 2;
+}
+
+.gd-doctors__filter::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	z-index: 0;
+	background: radial-gradient(80% 60% at var(--gd-hx) var(--gd-hy), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
+}
+
+.gd-doctors__filter::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	pointer-events: none;
+	z-index: 0;
+	background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.5));
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
 }
 
 .gd-doctors__filter:hover {
-	background: rgba(255, 255, 255, 0.16);
+	background: linear-gradient(145deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.2) 55%, rgba(255, 255, 255, 0.3));
 }
 
 .gd-doctors__filter.is-active {
-	background: #f4f1ea;
-	color: #463e83;
+	background: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.4));
+	color: #3e356b;
+	box-shadow:
+		inset 2px 2px 1px 0 rgba(255, 255, 255, 0.72),
+		inset -1px -1px 1px 1px rgba(255, 255, 255, 0.55),
+		0 6px 6px rgba(42, 37, 82, 0.16),
+		0 0 20px rgba(42, 37, 82, 0.1);
 }
 
 .gd-doctors__runway {
@@ -464,6 +509,14 @@ html.gd-doctors-info-open {
 	.gd-doctors__eyebrow {
 		display: none;
 	}
+
+	.gd-doctors__filters {
+		gap: calc(clamp(6px, 1.4vw, 22px) * 0.9);
+	}
+
+	.gd-doctors__filter {
+		font-size: calc(clamp(14px, 1.7vw, 22px) * 0.9);
+	}
 }
 
 @media (max-width: 1023px) {
@@ -600,6 +653,14 @@ html.gd-doctors-info-open {
 }
 
 @media (max-width: 767px) {
+
+	.gd-doctors__filters {
+		gap: calc(clamp(6px, 1.4vw, 22px) * 1.1);
+	}
+
+	.gd-doctors__filter {
+		font-size: calc(clamp(14px, 1.7vw, 22px) * 1.1);
+	}
 
 	.gd-doctors__stage-head {
 		padding-top: 16px;

@@ -1,0 +1,385 @@
+import { heroCopy, heroPeople, heroTitle } from "./gd-hero-data.js";
+
+const END = 14;
+const LEFT_SRC = "images/hero/hero-title-left.svg";
+const RIGHT_SRC = "images/hero/hero-title-right.svg";
+const LEFT_ASPECT = 342.47 / 167.87;
+const RIGHT_ASPECT = 221.19 / 88.93;
+const BANG_SPLIT = 0.9;
+
+const cl = (x) => Math.max(0, Math.min(1, x));
+const seg = (t, a, d) => cl((t - a) / d);
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const mix = (a, b, x) => a + (b - a) * x;
+
+function headerHeight() {
+	const header = document.getElementById("ch-header");
+	return header ? header.offsetHeight : 72;
+}
+
+function syncHeroFrame(root) {
+	const nav = headerHeight();
+	const pad = parseFloat(getComputedStyle(document.body).paddingTop) || nav;
+	root.style.setProperty("--header-h", nav + "px");
+	root.style.setProperty("--hero-shift", nav - pad + "px");
+}
+
+function place(el, x, y, w, h) {
+	el.style.left = x + "px";
+	el.style.top = y + "px";
+	el.style.width = w + "px";
+	el.style.height = h + "px";
+}
+
+function padBox(box, pad) {
+	return {
+		x: box.x - pad,
+		y: box.y - pad,
+		w: box.w + pad * 2,
+		h: box.h + pad * 2
+	};
+}
+
+function fitCover(img) {
+	const slot = img.parentElement;
+	const slotW = slot.clientWidth;
+	const slotH = slot.clientHeight;
+	const nw = img.naturalWidth;
+	const nh = img.naturalHeight;
+	if (!slotW || !slotH || !nw || !nh) {
+		return;
+	}
+	const scale = Math.max(slotW / nw, slotH / nh);
+	const w = nw * scale;
+	const h = nh * scale;
+	img.style.width = w + "px";
+	img.style.height = h + "px";
+	img.style.left = (slotW - w) / 2 + "px";
+	img.style.top = "0px";
+}
+
+function show(el, opacity, dy, dx, scale) {
+	el.style.opacity = String(opacity);
+	el.style.transform = "translate(" + dx + "cqw, " + dy + "cqw) scale(" + scale + ")";
+}
+
+function union(boxes) {
+	const x = Math.min(...boxes.map((box) => box.x));
+	const y = Math.min(...boxes.map((box) => box.y));
+	const right = Math.max(...boxes.map((box) => box.x + box.w));
+	const bottom = Math.max(...boxes.map((box) => box.y + box.h));
+	return { x, y, w: right - x, h: bottom - y };
+}
+
+function fitAspect(box, aspect) {
+	let w = box.w;
+	let h = w / aspect;
+	if (h > box.h) {
+		h = box.h;
+		w = h * aspect;
+	}
+	return {
+		x: box.x + (box.w - w) / 2,
+		y: box.y + (box.h - h) / 2,
+		w,
+		h
+	};
+}
+
+function maskTitle(layer, src) {
+	const url = 'url("' + new URL(src, document.baseURI).href + '")';
+	layer.style.webkitMaskImage = url;
+	layer.style.maskImage = url;
+	layer.style.webkitMaskRepeat = "no-repeat";
+	layer.style.maskRepeat = "no-repeat";
+	layer.style.webkitMaskPosition = "center";
+	layer.style.maskPosition = "center";
+	layer.style.webkitMaskSize = "100% 100%";
+	layer.style.maskSize = "100% 100%";
+}
+
+export function mountHero(root) {
+	if (!root) {
+		return;
+	}
+
+	const stage = root.querySelector("[data-gd-hero]");
+	const cast = root.querySelector(".gd-hero__cast");
+	const left = root.querySelector(".gd-hero__title-left");
+	const right = root.querySelector(".gd-hero__title-right");
+	const marks = root.querySelector(".gd-hero__marks");
+	const line = root.querySelector("[data-gd-hero-line]");
+	const baton = root.querySelector("[data-gd-hero-baton]");
+	const copies = [...root.querySelectorAll("[data-gd-hero-copy]")];
+	if (!stage || !cast || !left || !right || !marks || !line || !baton) {
+		return;
+	}
+
+	const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const people = heroPeople.map((person) => {
+		const item = cast.querySelector('[data-gd-hero-file="' + person.file + '"]');
+		if (item) {
+			item.addEventListener("load", () => fitCover(item));
+		}
+		return { ...person, el: item, slot: item ? item.parentElement : null, t: 0, side: person.cx, row: person.r };
+	});
+
+	copies.forEach((node, index) => {
+		node.textContent = heroCopy[index][2];
+	});
+
+	const bang = document.createElement("img");
+	bang.className = "gd-hero__bang";
+	bang.src = RIGHT_SRC;
+	bang.alt = "";
+	bang.setAttribute("aria-hidden", "true");
+	stage.appendChild(bang);
+
+	const glints = [LEFT_SRC, RIGHT_SRC].map((src, index) => {
+		const layer = document.createElement("div");
+		layer.className = "gd-hero__glint";
+		layer.setAttribute("aria-hidden", "true");
+		const shine = document.createElement("i");
+		maskTitle(shine, src);
+		layer.appendChild(shine);
+		stage.appendChild(layer);
+		return { d: layer, i: shine, x: 0, right: index === 1 };
+	});
+
+	let mobile = null;
+	let geo = null;
+	let seed = 20270101;
+	let time = calm ? END : 0;
+	let last = 0;
+
+	function schedule(nextSeed) {
+		seed = nextSeed;
+		const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+		const leftPeople = people.slice();
+		const order = [];
+		while (leftPeople.length) {
+			const count = leftPeople.length <= 4 ? (leftPeople.length === 4 ? 2 : leftPeople.length) : rnd() < 0.55 ? 3 : 2;
+			const batch = [];
+			for (let k = 0; k < count && leftPeople.length; k += 1) {
+				const want = batch.length
+					? (batch[0].side < 0.5 ? 1 : 0) ^ (k === 2 ? (rnd() < 0.5 ? 1 : 0) : 0)
+					: rnd() < 0.5 ? 0 : 1;
+				let pool = leftPeople.filter((person) => (person.side < 0.5 ? 0 : 1) === want);
+				if (!pool.length) {
+					pool = leftPeople;
+				}
+				pool.sort((a, b) => a.row - b.row);
+				const minRow = pool[0].row;
+				const choices = pool.filter((person) => person.row === minRow || (person.row === minRow + 1 && rnd() < 0.3));
+				const picked = choices[Math.floor(rnd() * choices.length)];
+				batch.push(picked);
+				leftPeople.splice(leftPeople.indexOf(picked), 1);
+			}
+			order.push(batch);
+		}
+		order.forEach((batch, index) => {
+			batch.forEach((person, offset) => {
+				person.t = 0.25 + index * (6.4 / (order.length - 1)) + offset * 0.07;
+			});
+		});
+	}
+
+	function pieceBox(piece, anchor, W, H, scale) {
+		if (!anchor) {
+			return { x: piece.x * W, y: piece.y * H, w: piece.w * W, h: piece.h * H };
+		}
+		const S = 2576 / 2351;
+		return {
+			x: anchor.x + (piece.x * 2576 - anchor.ox * S) * scale,
+			y: anchor.y + (piece.y * 1718 - anchor.oy * S) * scale,
+			w: piece.w * 2576 * scale,
+			h: piece.h * 1718 * scale
+		};
+	}
+
+	function fitStage(safe) {
+		const heroW = root.clientWidth;
+		const heroH = root.clientHeight;
+		const scale = Math.min(heroW / safe.w, heroH / safe.h);
+		const tx = (heroW - safe.w * scale) / 2 - safe.x * scale;
+		const ty = heroH - (safe.y + safe.h) * scale;
+		stage.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
+	}
+
+	function layout() {
+		syncHeroFrame(root);
+		const heroW = root.clientWidth;
+		const heroH = root.clientHeight;
+		const nextMobile = heroW / heroH < 0.8;
+		if (nextMobile === mobile && geo) {
+			fitStage(geo.safe);
+			return false;
+		}
+		mobile = nextMobile;
+		root.classList.toggle("is-mobile", mobile);
+		const W = mobile ? 1000 : 2576;
+		const H = mobile ? 2030 : 1718;
+		const S = 2576 / 2351;
+		const k = mobile ? 0.9 : 1;
+		const leftAnchor = mobile ? { ox: 205, oy: 975, x: 130, y: 1380 } : null;
+		const rightAnchor = mobile ? { ox: 1415, oy: 1140, x: 400, y: 1790 } : null;
+		const leftLock = union(["year", "en", "cn"].map((name) => pieceBox(heroTitle[name], leftAnchor, W, H, k)));
+		const rightLock = union(["jb", "stem", "dot"].map((name) => pieceBox(heroTitle[name], rightAnchor, W, H, k)));
+		const leftBox = fitAspect(leftLock, LEFT_ASPECT);
+		const rightBox = fitAspect(rightLock, RIGHT_ASPECT);
+		const stem = pieceBox(heroTitle.stem, rightAnchor, W, H, k);
+		const jb = pieceBox(heroTitle.jb, rightAnchor, W, H, k);
+		const boxes = [leftBox, rightBox];
+
+		if (mobile) {
+			const sorted = people.slice().sort((a, b) => a.r - b.r || a.cx - b.cx);
+			let cursor = 0;
+			[5, 5, 5, 4, 4, 5, 5].forEach((count, row) => {
+				sorted.slice(cursor, cursor + count).sort((a, b) => a.cx - b.cx).forEach((person, index) => {
+					const x = 500 + (index - (count - 1) / 2) * 190;
+					person.side = x / 1000;
+					person.row = row;
+					place(person.slot, x - 115, 60 + row * 168, 230, 260);
+					person.slot.style.zIndex = String(10 + row);
+					fitCover(person.el);
+				});
+				cursor += count;
+			});
+		} else {
+			people.forEach((person) => {
+				person.side = person.cx;
+				person.row = person.r;
+				const box = {
+					x: person.x * 2576,
+					y: person.y * 1718,
+					w: person.w * 2576,
+					h: person.h * 1718
+				};
+				boxes.push(box);
+				place(person.slot, box.x, box.y, box.w, box.h);
+				person.slot.style.zIndex = String(10 + person.r * 10);
+				fitCover(person.el);
+			});
+		}
+
+		place(left, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+		place(right, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+		place(bang, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+		place(glints[0].d, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+		place(glints[1].d, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+		glints[0].x = leftBox.x;
+		glints[1].x = rightBox.x;
+		right.style.clipPath = "inset(0 " + ((1 - BANG_SPLIT) * 100) + "% 0 0)";
+		bang.style.clipPath = "inset(0 0 0 " + (BANG_SPLIT * 100 - 2) + "%)";
+		bang.style.transformOrigin = "96% 62%";
+
+		const safe = mobile ? { x: 0, y: 0, w: W, h: H } : padBox(union(boxes), 24);
+		const shift = mobile ? 500 - (jb.x + stem.x + stem.w) / 2 : 0;
+		geo = {
+			W,
+			H,
+			k,
+			safe,
+			LY: mobile ? rightAnchor.y + (1254 - 1140) * S * k : 1254 * S,
+			X0: mobile ? 90 : 950 * S,
+			X1: mobile ? 385 : 1402 * S,
+			SX: stem.x + stem.w / 2,
+			SY: stem.y + stem.h / 2,
+			SH: stem.h,
+			dx: shift
+		};
+		marks.setAttribute("viewBox", "0 0 " + W + " " + H);
+		fitStage(safe);
+		return true;
+	}
+
+	function render(t) {
+		people.forEach((person) => {
+			const rise = out(seg(t, person.t, 0.8));
+			show(person.el, out(seg(t, person.t, 0.55)), 0, 0, mix(1.025, 1, rise));
+			const lit = out(seg(t, person.t, 0.8));
+			person.el.style.filter = lit < 1 ? "brightness(" + mix(0.25, 1, lit) + ") blur(" + (1 - lit) * 0.6 + "cqw)" : "none";
+		});
+
+		heroCopy.forEach(([start, end], index) => {
+			const visible = Math.min(seg(t, start, 0.35), 1 - seg(t, end - 0.35, 0.35));
+			copies[index].style.opacity = String(visible);
+			copies[index].style.marginTop = (1 - out(seg(t, start, 0.5))) * 1.5 + "cqw";
+		});
+
+		const leftIn = out(seg(t, 7.15, 0.6));
+		show(left, leftIn, (1 - leftIn) * 1.2, 0, 1);
+
+		const grow = out(seg(t, 7.9, 0.45));
+		const run = io(seg(t, 8.1, 0.8));
+		const head = mix(geo.X0, geo.X1, Math.max(grow * 0.2, run));
+		const fly = io(seg(t, 9.3, 0.65));
+		const shift = geo.dx * fly;
+		line.setAttribute("x1", String(geo.X0));
+		line.setAttribute("x2", String(head));
+		line.setAttribute("y1", String(geo.LY));
+		line.setAttribute("y2", String(geo.LY));
+		line.style.opacity = grow && !fly ? "1" : "0";
+
+		const rightIn = out(seg(t, 8.75, 0.4));
+		const rightShift = (1 - rightIn) * -2.5 + (shift / geo.W) * 100;
+		show(right, rightIn, 0, rightShift, 1);
+
+		const morph = seg(t, 9.9, 0.18);
+		const bangScale = morph ? 1 + Math.sin(morph * Math.PI) * 0.45 - (1 - out(morph)) * 0.8 : 0;
+		bang.style.opacity = String(cl(morph * 3) * rightIn);
+		bang.style.transform = "translate(" + rightShift + "cqw, 0) scale(" + (bangScale || 0) + ")";
+
+		const length = mix(geo.X1 - geo.X0, geo.SH * 0.92, out(cl(fly * 1.5)));
+		const bx = mix((geo.X0 + geo.X1) / 2, geo.SX + geo.dx, fly);
+		const by = mix(geo.LY, geo.SY, fly) - Math.sin(Math.PI * fly) * 230 * geo.k;
+		baton.setAttribute("x", String(bx - length / 2));
+		baton.setAttribute("y", String(by - 1.5));
+		baton.setAttribute("width", String(length));
+		baton.setAttribute("height", "3");
+		baton.setAttribute("rx", "1.5");
+		baton.setAttribute("transform", "rotate(" + 90 * fly + " " + bx + " " + by + ")");
+		baton.style.opacity = fly ? String(1 - morph) : "0";
+
+		const silver = calm ? 0 : seg(t, 10.45, 0.6);
+		const phase = ((t - 10.7) % 3.2 + 3.2) % 3.2;
+		const sweep = mix(-0.15, 1.2, io(cl(phase / 1.6))) * geo.W;
+		const px = stage.clientWidth / geo.W;
+		glints.forEach((glint) => {
+			const ox = glint.x + (glint.right ? shift : 0);
+			glint.d.style.opacity = String(silver);
+			glint.d.style.transform = "translateX(" + (glint.right ? (shift / geo.W) * 100 : 0) + "cqw)";
+			const c = (sweep - ox) * px;
+			const u = (geo.W * px) / 100;
+			glint.i.style.background =
+				"linear-gradient(102deg, transparent " + (c - 13 * u) + "px, rgba(120,138,170,.75) " + (c - 7 * u) + "px, #fff " + c + "px, #fff " + (c + 1.5 * u) + "px, rgba(120,138,170,.75) " + (c + 8 * u) + "px, transparent " + (c + 14 * u) + "px), linear-gradient(180deg, #f7f9fc 0%, #cfd5df 38%, #a7afbd 58%, #e9edf4 80%, #bcc3cf 100%)";
+		});
+	}
+
+	function frame(now) {
+		if (!calm && last) {
+			time = Math.min(END + 1000, time + (now - last) / 1000);
+		}
+		last = now;
+		render(time);
+		requestAnimationFrame(frame);
+	}
+
+	layout();
+	schedule(seed);
+	render(calm ? END : 0);
+	const observer = new ResizeObserver(() => {
+		const changed = layout();
+		if (changed) {
+			schedule(seed);
+		}
+		render(time);
+	});
+	observer.observe(root);
+	const header = document.getElementById("ch-header");
+	if (header) {
+		observer.observe(header);
+	}
+	requestAnimationFrame(frame);
+}

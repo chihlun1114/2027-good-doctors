@@ -21,12 +21,12 @@ function mountJudges(root) {
 }
 
 const GLASS_FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
+let glassUid = 0;
 
-function mountGlass(root) {
+export function mountGlass(root) {
 	const defs = root.querySelector(".gd-belief__defs");
 	const supportsRefract = !!(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#a) blur(1px)"));
 	const tracked = [];
-	let uid = 0;
 	const gnums = [...root.querySelectorAll(".gd-belief__gnum")].map((el) => ({
 		el: el,
 		shadow: el.querySelector(".gd-belief__gshadow"),
@@ -155,9 +155,9 @@ function mountGlass(root) {
 		const bezel = Math.min(Math.min(w, h) * 0.3, 46);
 		const url = buildMap(w, h, r, bezel, rec.seed);
 		if (!rec.id) {
-			rec.id = "gd-belief-lg" + (++uid);
+			rec.id = "gd-belief-lg" + (++glassUid);
 		}
-		const old = document.getElementById(rec.id);
+		const old = defs.querySelector("#" + rec.id);
 		if (old) {
 			old.remove();
 		}
