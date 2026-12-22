@@ -1,0 +1,266 @@
+[
+  {
+    "file": "gd27-doc-01.webp",
+    "left": 131.6,
+    "top": 124.2,
+    "width": 264.1,
+    "height": 917.6,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-02.webp",
+    "left": 342.9,
+    "top": 120.8,
+    "width": 272.0,
+    "height": 936.4,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-03.webp",
+    "left": 555.5,
+    "top": 125.3,
+    "width": 313.6,
+    "height": 943.3,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-04.webp",
+    "left": 824.6,
+    "top": 114.8,
+    "width": 301.4,
+    "height": 903.3,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-05.webp",
+    "left": 1028.4,
+    "top": 94.1,
+    "width": 311.7,
+    "height": 1015.7,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-06.webp",
+    "left": 1282.9,
+    "top": 117.6,
+    "width": 295.2,
+    "height": 1109.3,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-07.webp",
+    "left": 1514.1,
+    "top": 115.9,
+    "width": 318.7,
+    "height": 949.8,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-08.webp",
+    "left": 1658.2,
+    "top": 117.9,
+    "width": 337.2,
+    "height": 966.1,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-09.webp",
+    "left": 1885.8,
+    "top": 115.9,
+    "width": 312.9,
+    "height": 917.8,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-10.webp",
+    "left": 2150.6,
+    "top": 121.8,
+    "width": 320.7,
+    "height": 1042.3,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-11.webp",
+    "left": 132.1,
+    "top": 358.3,
+    "width": 343.4,
+    "height": 984.2,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-12.webp",
+    "left": 436.0,
+    "top": 363.7,
+    "width": 270.5,
+    "height": 864.5,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-13.webp",
+    "left": 682.5,
+    "top": 332.0,
+    "width": 279.3,
+    "height": 945.5,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-14.webp",
+    "left": 892.9,
+    "top": 344.8,
+    "width": 311.8,
+    "height": 893.8,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-15.webp",
+    "left": 1147.9,
+    "top": 350.1,
+    "width": 281.0,
+    "height": 911.8,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-16.webp",
+    "left": 1399.6,
+    "top": 341.7,
+    "width": 259.6,
+    "height": 920.0,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-17.webp",
+    "left": 1595.9,
+    "top": 350.8,
+    "width": 359.8,
+    "height": 1024.7,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-18.webp",
+    "left": 1753.4,
+    "top": 337.0,
+    "width": 377.5,
+    "height": 843.8,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-19.webp",
+    "left": 2083.8,
+    "top": 338.4,
+    "width": 259.5,
+    "height": 998.1,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-20.webp",
+    "left": 303.8,
+    "top": 560.4,
+    "width": 328.2,
+    "height": 966.9,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-21.webp",
+    "left": 578.9,
+    "top": 575.6,
+    "width": 364.4,
+    "height": 952.7,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-22.webp",
+    "left": 935.7,
+    "top": 591.4,
+    "width": 286.7,
+    "height": 919.3,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-23.webp",
+    "left": 1216.4,
+    "top": 583.2,
+    "width": 329.8,
+    "height": 943.7,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-24.webp",
+    "left": 1550.6,
+    "top": 539.8,
+    "width": 317.8,
+    "height": 1012.8,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-25.webp",
+    "left": 1836.3,
+    "top": 549.0,
+    "width": 353.1,
+    "height": 1118.3,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-26.webp",
+    "left": 1970.0,
+    "top": 586.9,
+    "width": 405.4,
+    "height": 812.5,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-27.webp",
+    "left": 166.6,
+    "top": 792.1,
+    "width": 370.8,
+    "height": 870.2,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-28.webp",
+    "left": 350.9,
+    "top": 771.2,
+    "width": 479.6,
+    "height": 853.4,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-29.webp",
+    "left": 738.1,
+    "top": 761.7,
+    "width": 428.6,
+    "height": 891.1,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-30.webp",
+    "left": 1118.1,
+    "top": 788.6,
+    "width": 369.4,
+    "height": 883.5,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-31.webp",
+    "left": 1312.1,
+    "top": 773.2,
+    "width": 448.4,
+    "height": 913.4,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-32.webp",
+    "left": 1635.5,
+    "top": 772.9,
+    "width": 470.6,
+    "height": 850.0,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-33.webp",
+    "left": 1974.4,
+    "top": 776.3,
+    "width": 393.1,
+    "height": 846.3,
+    "z": 40
+  }
+]

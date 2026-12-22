@@ -32,17 +32,8 @@ function place(el, x, y, w, h) {
 	el.style.height = h + "px";
 }
 
-function padBox(box, pad) {
-	return {
-		x: box.x - pad,
-		y: box.y - pad,
-		w: box.w + pad * 2,
-		h: box.h + pad * 2
-	};
-}
-
 function fitCover(img) {
-	const slot = img.parentElement;
+	const slot = img.closest("li");
 	const slotW = slot.clientWidth;
 	const slotH = slot.clientHeight;
 	const nw = img.naturalWidth;
@@ -119,10 +110,19 @@ export function mountHero(root) {
 	const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const people = heroPeople.map((person) => {
 		const item = cast.querySelector('[data-gd-hero-file="' + person.file + '"]');
+		let figure = null;
 		if (item) {
-			item.addEventListener("load", () => fitCover(item));
+			figure = document.createElement("span");
+			figure.className = "gd-hero__figure";
+			item.parentElement.appendChild(figure);
+			figure.appendChild(item);
+			item.addEventListener("load", () => {
+				if (mobile) {
+					fitCover(item);
+				}
+			});
 		}
-		return { ...person, el: item, slot: item ? item.parentElement : null, t: 0, side: person.cx, row: person.r };
+		return { ...person, el: item, figure, slot: item ? item.closest("li") : null, layout: null, t: 0, side: person.cx, row: person.r };
 	});
 
 	copies.forEach((node, index) => {
@@ -149,6 +149,7 @@ export function mountHero(root) {
 
 	let mobile = null;
 	let geo = null;
+	let doctorLayout = null;
 	let seed = 20270101;
 	let time = calm ? END : 0;
 	let last = 0;
@@ -198,22 +199,40 @@ export function mountHero(root) {
 		};
 	}
 
-	function fitStage(safe) {
+	function fitStage() {
 		const heroW = root.clientWidth;
 		const heroH = root.clientHeight;
-		const scale = Math.min(heroW / safe.w, heroH / safe.h);
-		const tx = (heroW - safe.w * scale) / 2 - safe.x * scale;
-		const ty = heroH - (safe.y + safe.h) * scale;
+		const canvasW = stage.clientWidth;
+		const canvasH = stage.clientHeight;
+		const headTop = geo && geo.headTop ? geo.headTop : 0;
+		const lockBottom = geo && geo.lockBottom ? geo.lockBottom : canvasH;
+		const topGap = 22;
+		const bottomGap = Math.max(56, heroH * 0.07);
+		let scale = Math.min(heroW / canvasW, heroH / canvasH);
+		let tx = (heroW - canvasW * scale) / 2;
+		let ty = (heroH - canvasH * scale) / 2;
+		if (canvasH * scale > heroH || canvasW * scale < heroW * 0.92) {
+			const fitScale = (heroH - topGap - bottomGap) / Math.max(1, lockBottom - headTop);
+			scale = Math.min(heroW / canvasW, Math.max(scale, fitScale));
+			tx = (heroW - canvasW * scale) / 2;
+			ty = topGap - headTop * scale;
+			if (ty + lockBottom * scale > heroH - bottomGap) {
+				ty = heroH - bottomGap - lockBottom * scale;
+			}
+		}
 		stage.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
 	}
 
 	function layout() {
+		if (!doctorLayout) {
+			return false;
+		}
 		syncHeroFrame(root);
 		const heroW = root.clientWidth;
 		const heroH = root.clientHeight;
 		const nextMobile = heroW / heroH < 0.8;
 		if (nextMobile === mobile && geo) {
-			fitStage(geo.safe);
+			fitStage();
 			return false;
 		}
 		mobile = nextMobile;
@@ -242,24 +261,24 @@ export function mountHero(root) {
 					person.row = row;
 					place(person.slot, x - 115, 60 + row * 168, 230, 260);
 					person.slot.style.zIndex = String(10 + row);
+					person.el.style.width = "";
+					person.el.style.height = "";
 					fitCover(person.el);
 				});
 				cursor += count;
 			});
 		} else {
 			people.forEach((person) => {
+				const spec = doctorLayout[person.file];
 				person.side = person.cx;
 				person.row = person.r;
-				const box = {
-					x: person.x * 2576,
-					y: person.y * 1718,
-					w: person.w * 2576,
-					h: person.h * 1718
-				};
-				boxes.push(box);
-				place(person.slot, box.x, box.y, box.w, box.h);
-				person.slot.style.zIndex = String(10 + person.r * 10);
-				fitCover(person.el);
+				person.layout = spec;
+				place(person.slot, spec.left, spec.top, spec.width, spec.height);
+				person.slot.style.zIndex = String(spec.z);
+				person.el.style.left = "0px";
+				person.el.style.top = "0px";
+				person.el.style.width = "100%";
+				person.el.style.height = "100%";
 			});
 		}
 
@@ -274,13 +293,13 @@ export function mountHero(root) {
 		bang.style.clipPath = "inset(0 0 0 " + (BANG_SPLIT * 100 - 2) + "%)";
 		bang.style.transformOrigin = "96% 62%";
 
-		const safe = mobile ? { x: 0, y: 0, w: W, h: H } : padBox(union(boxes), 24);
 		const shift = mobile ? 500 - (jb.x + stem.x + stem.w) / 2 : 0;
 		geo = {
 			W,
 			H,
 			k,
-			safe,
+			headTop: mobile ? 60 : Math.min(...people.map((person) => person.layout.top)),
+			lockBottom: Math.max(leftBox.y + leftBox.h, rightBox.y + rightBox.h),
 			LY: mobile ? rightAnchor.y + (1254 - 1140) * S * k : 1254 * S,
 			X0: mobile ? 90 : 950 * S,
 			X1: mobile ? 385 : 1402 * S,
@@ -290,14 +309,14 @@ export function mountHero(root) {
 			dx: shift
 		};
 		marks.setAttribute("viewBox", "0 0 " + W + " " + H);
-		fitStage(safe);
+		fitStage();
 		return true;
 	}
 
 	function render(t) {
 		people.forEach((person) => {
 			const rise = out(seg(t, person.t, 0.8));
-			show(person.el, out(seg(t, person.t, 0.55)), 0, 0, mix(1.025, 1, rise));
+			show(person.figure, out(seg(t, person.t, 0.55)), 0, 0, mix(1.025, 1, rise));
 			const lit = out(seg(t, person.t, 0.8));
 			person.el.style.filter = lit < 1 ? "brightness(" + mix(0.25, 1, lit) + ") blur(" + (1 - lit) * 0.6 + "cqw)" : "none";
 		});
@@ -308,8 +327,13 @@ export function mountHero(root) {
 			copies[index].style.marginTop = (1 - out(seg(t, start, 0.5))) * 1.5 + "cqw";
 		});
 
+		const bangDone = 9.9 + 0.18;
+		const gather = mobile ? 0 : io(seg(t, bangDone + 0.15, 0.7));
+		const leftGather = gather * 344;
+		const rightGather = gather * -86;
 		const leftIn = out(seg(t, 7.15, 0.6));
-		show(left, leftIn, (1 - leftIn) * 1.2, 0, 1);
+		left.style.opacity = String(leftIn);
+		left.style.transform = "translate(" + leftGather + "px, " + ((1 - leftIn) * 1.2) + "cqw)";
 
 		const grow = out(seg(t, 7.9, 0.45));
 		const run = io(seg(t, 8.1, 0.8));
@@ -324,12 +348,13 @@ export function mountHero(root) {
 
 		const rightIn = out(seg(t, 8.75, 0.4));
 		const rightShift = (1 - rightIn) * -2.5 + (shift / geo.W) * 100;
-		show(right, rightIn, 0, rightShift, 1);
+		right.style.opacity = String(rightIn);
+		right.style.transform = "translate(calc(" + rightShift + "cqw + " + rightGather + "px), 0)";
 
 		const morph = seg(t, 9.9, 0.18);
 		const bangScale = morph ? 1 + Math.sin(morph * Math.PI) * 0.45 - (1 - out(morph)) * 0.8 : 0;
 		bang.style.opacity = String(cl(morph * 3) * rightIn);
-		bang.style.transform = "translate(" + rightShift + "cqw, 0) scale(" + (bangScale || 0) + ")";
+		bang.style.transform = "translate(calc(" + rightShift + "cqw + " + rightGather + "px), 0) scale(" + (bangScale || 0) + ")";
 
 		const length = mix(geo.X1 - geo.X0, geo.SH * 0.92, out(cl(fly * 1.5)));
 		const bx = mix((geo.X0 + geo.X1) / 2, geo.SX + geo.dx, fly);
@@ -342,14 +367,16 @@ export function mountHero(root) {
 		baton.setAttribute("transform", "rotate(" + 90 * fly + " " + bx + " " + by + ")");
 		baton.style.opacity = fly ? String(1 - morph) : "0";
 
-		const silver = calm ? 0 : seg(t, 10.45, 0.6);
-		const phase = ((t - 10.7) % 3.2 + 3.2) % 3.2;
+		const glintAt = bangDone + 0.15 + 0.7 + 0.1;
+		const silver = calm ? 0 : seg(t, glintAt, 0.6);
+		const phase = ((t - (glintAt + 0.25)) % 3.2 + 3.2) % 3.2;
 		const sweep = mix(-0.15, 1.2, io(cl(phase / 1.6))) * geo.W;
 		const px = stage.clientWidth / geo.W;
 		glints.forEach((glint) => {
-			const ox = glint.x + (glint.right ? shift : 0);
+			const gatherX = glint.right ? rightGather : leftGather;
+			const ox = glint.x + gatherX + (glint.right ? shift : 0);
 			glint.d.style.opacity = String(silver);
-			glint.d.style.transform = "translateX(" + (glint.right ? (shift / geo.W) * 100 : 0) + "cqw)";
+			glint.d.style.transform = "translate(" + gatherX + "px, 0) translateX(" + (glint.right ? (shift / geo.W) * 100 : 0) + "cqw)";
 			const c = (sweep - ox) * px;
 			const u = (geo.W * px) / 100;
 			glint.i.style.background =
@@ -366,9 +393,6 @@ export function mountHero(root) {
 		requestAnimationFrame(frame);
 	}
 
-	layout();
-	schedule(seed);
-	render(calm ? END : 0);
 	const observer = new ResizeObserver(() => {
 		const changed = layout();
 		if (changed) {
@@ -376,10 +400,22 @@ export function mountHero(root) {
 		}
 		render(time);
 	});
-	observer.observe(root);
-	const header = document.getElementById("ch-header");
-	if (header) {
-		observer.observe(header);
-	}
-	requestAnimationFrame(frame);
+	fetch("images/hero/doctors/layout.json")
+		.then((response) => response.json())
+		.then((rows) => {
+			doctorLayout = {};
+			rows.forEach((row) => {
+				const file = Number(String(row.file).match(/doc-(\d+)/)[1]);
+				doctorLayout[file] = row;
+			});
+			layout();
+			schedule(seed);
+			render(calm ? END : 0);
+			observer.observe(root);
+			const header = document.getElementById("ch-header");
+			if (header) {
+				observer.observe(header);
+			}
+			requestAnimationFrame(frame);
+		});
 }
