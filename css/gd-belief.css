@@ -453,32 +453,80 @@
 	.gd-belief__jbox ul.is-cols { grid-template-columns: 1fr 1fr; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
+	.gd-belief__act1 {
+		background: transparent;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.gd-belief .gd-belief__act2 h2,
+	.gd-belief .gd-belief__act3 h2 {
+		font-size: 26px;
+	}
+
 	.gd-belief__crit {
 		grid-template-columns: 1fr;
-		gap: 26px;
+		gap: 18px;
 		max-width: 460px;
 		margin: 0 auto;
 	}
 
 	.gd-belief__gnum {
-		font-size: 112px;
+		font-size: 72px;
+	}
+
+	.gd-belief .gd-belief__crit h3 {
+		font-size: 24px;
+		font-weight: 500;
+	}
+
+	.gd-belief .gd-belief__crit p {
+		font-size: 16px;
+		line-height: 1.65;
 	}
 
 	.gd-belief__steps {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 12px;
-		--gd-step: 27vw;
-		justify-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		width: min(100%, 348px);
+		margin: 0 auto;
+		row-gap: 18px;
+		--gd-step: 104px;
+		--gd-ov: 16px;
 	}
 
-	.gd-belief__node + .gd-belief__node {
-		margin-left: 0;
+	.gd-belief__step span {
+		font-size: 14px;
+		letter-spacing: 0.04em;
 	}
 
 	.gd-belief__arrow {
+		display: block;
+		width: 14px;
+	}
+
+	.gd-belief__node:nth-child(4) .gd-belief__arrow {
 		display: none;
+	}
+
+	.gd-belief__act3 {
+		top: auto;
+		min-height: 0;
+		align-items: flex-start;
+	}
+
+	.gd-belief__act3 .gd-belief__in {
+		padding-top: 2.4rem;
+		padding-bottom: 2.2rem;
+	}
+
+	.gd-stats {
+		position: relative;
+		z-index: 2;
 	}
 }
 
