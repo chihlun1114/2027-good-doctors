@@ -40,13 +40,13 @@
 }
 
 .gd-hero.is-mobile .gd-hero__stage.stage::after {
-	top: 820px;
+	top: 760px;
 	right: -100%;
 	bottom: auto;
 	left: -100%;
 	z-index: 80;
 	height: 4000px;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.22) 70px, rgba(0, 0, 0, 0.52) 140px, rgba(0, 0, 0, 0.8) 210px, #000 260px, #000 100%);
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.05) 40px, rgba(0, 0, 0, 0.12) 80px, rgba(0, 0, 0, 0.24) 120px, rgba(0, 0, 0, 0.4) 160px, rgba(0, 0, 0, 0.56) 200px, rgba(0, 0, 0, 0.7) 240px, rgba(0, 0, 0, 0.82) 280px, rgba(0, 0, 0, 0.9) 320px, rgba(0, 0, 0, 0.95) 360px, rgba(0, 0, 0, 0.98) 420px, #000 480px, #000 100%);
 }
 
 .gd-hero__cast {
