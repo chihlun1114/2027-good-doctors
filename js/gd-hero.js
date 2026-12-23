@@ -1,6 +1,7 @@
 import { heroCopy, heroPeople, heroTitle } from "./gd-hero-data.js";
 
-const END = 14;
+const END = 18.5;
+const TITLE_DELAY = 4.25;
 const LEFT_SRC = "images/hero/hero-title-left.svg";
 const RIGHT_SRC = "images/hero/hero-title-right.svg";
 const LEFT_ASPECT = 342.47 / 167.87;
@@ -12,6 +13,37 @@ const seg = (t, a, d) => cl((t - a) / d);
 const out = (x) => 1 - Math.pow(1 - x, 3);
 const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const mix = (a, b, x) => a + (b - a) * x;
+
+function cubicBezier(x1, y1, x2, y2) {
+	const cx = 3 * x1;
+	const bx = 3 * (x2 - x1) - cx;
+	const ax = 1 - cx - bx;
+	const cy = 3 * y1;
+	const by = 3 * (y2 - y1) - cy;
+	const ay = 1 - cy - by;
+	const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+	const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+	const sampleDX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+	return (x) => {
+		if (x <= 0) {
+			return 0;
+		}
+		if (x >= 1) {
+			return 1;
+		}
+		let t = x;
+		for (let i = 0; i < 6; i += 1) {
+			const dx = sampleDX(t);
+			if (Math.abs(dx) < 1e-6) {
+				break;
+			}
+			t -= (sampleX(t) - x) / dx;
+		}
+		return sampleY(Math.max(0, Math.min(1, t)));
+	};
+}
+
+const enterEase = cubicBezier(0.33, 0, 0.2, 1);
 
 function headerHeight() {
 	const header = document.getElementById("ch-header");
@@ -99,7 +131,7 @@ export function mountHero(root) {
 			item.parentElement.appendChild(figure);
 			figure.appendChild(item);
 		}
-		return { ...person, el: item, figure, slot: item ? item.closest("li") : null, layout: null, t: 0, side: person.cx, row: person.r };
+		return { ...person, el: item, figure, slot: item ? item.closest("li") : null, layout: null, t: 0, side: person.cx, row: person.r, front: person.r === 3 };
 	});
 
 	copies.forEach((node, index) => {
@@ -135,31 +167,52 @@ export function mountHero(root) {
 	function schedule(nextSeed) {
 		seed = nextSeed;
 		const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-		const leftPeople = people.slice();
-		const order = [];
-		while (leftPeople.length) {
-			const count = leftPeople.length <= 4 ? (leftPeople.length === 4 ? 2 : leftPeople.length) : rnd() < 0.55 ? 3 : 2;
+		const beats = [
+			[2, 0.4], [2, 1.3], [2, 2.2], [3, 3.1],
+			[3, 4.0], [3, 4.6], [3, 5.2], [3, 5.8], [3, 6.4], [3, 7.0],
+			[2, 8.0], [2, 8.9], [2, 9.8]
+		];
+		const early = people.filter((person) => !person.front);
+		const finale = [];
+		const waitingFront = people.filter((person) => person.front);
+		while (finale.length < 6 && waitingFront.length) {
+			finale.push(waitingFront.splice(Math.floor(rnd() * waitingFront.length), 1)[0]);
+		}
+		while (finale.length < 6 && early.length) {
+			const back = Math.max(...early.map((person) => person.row));
+			const choices = early.filter((person) => person.row === back);
+			const picked = choices[Math.floor(rnd() * choices.length)];
+			finale.push(picked);
+			early.splice(early.indexOf(picked), 1);
+		}
+		waitingFront.forEach((person) => early.push(person));
+
+		function take(pool, count, preferBack) {
 			const batch = [];
-			for (let k = 0; k < count && leftPeople.length; k += 1) {
+			for (let k = 0; k < count && pool.length; k += 1) {
 				const want = batch.length
 					? (batch[0].side < 0.5 ? 1 : 0) ^ (k === 2 ? (rnd() < 0.5 ? 1 : 0) : 0)
 					: rnd() < 0.5 ? 0 : 1;
-				let pool = leftPeople.filter((person) => (person.side < 0.5 ? 0 : 1) === want);
-				if (!pool.length) {
-					pool = leftPeople;
+				let sidePool = pool.filter((person) => (person.side < 0.5 ? 0 : 1) === want);
+				if (!sidePool.length) {
+					sidePool = pool;
 				}
-				pool.sort((a, b) => a.row - b.row);
-				const minRow = pool[0].row;
-				const choices = pool.filter((person) => person.row === minRow || (person.row === minRow + 1 && rnd() < 0.3));
+				sidePool.sort((a, b) => (preferBack ? a.row - b.row : b.row - a.row));
+				const edge = sidePool[0].row;
+				const choices = sidePool.filter((person) => (preferBack
+					? person.row === edge || (person.row === edge + 1 && rnd() < 0.3)
+					: person.row === edge || (person.row === edge - 1 && rnd() < 0.3)));
 				const picked = choices[Math.floor(rnd() * choices.length)];
 				batch.push(picked);
-				leftPeople.splice(leftPeople.indexOf(picked), 1);
+				pool.splice(pool.indexOf(picked), 1);
 			}
-			order.push(batch);
+			return batch;
 		}
-		order.forEach((batch, index) => {
+
+		beats.forEach(([count, start], index) => {
+			const batch = take(index < 10 ? early : finale, count, index < 10);
 			batch.forEach((person, offset) => {
-				person.t = 0.25 + index * (6.4 / (order.length - 1)) + offset * 0.07;
+				person.t = start + offset * 0.15;
 			});
 		});
 	}
@@ -238,7 +291,8 @@ export function mountHero(root) {
 		people.forEach((person) => {
 			const spec = mobile ? mobileLayout[person.file] : doctorLayout[person.file];
 			person.side = mobile ? (spec.left + spec.width / 2) / 1000 : person.cx;
-			person.row = mobile ? (person.file <= 7 ? 0 : person.file <= 13 ? 1 : person.file <= 20 ? 2 : person.file <= 26 ? 3 : 4) : person.r;
+			person.row = mobile ? (person.file <= 6 ? 0 : person.file <= 11 ? 1 : person.file <= 17 ? 2 : person.file <= 22 ? 3 : person.file <= 28 ? 4 : 5) : person.r;
+			person.front = mobile ? person.row === 5 : person.r === 3;
 			person.layout = spec;
 			place(person.slot, spec.left, spec.top, spec.width, spec.height);
 			person.slot.style.zIndex = String(spec.z);
@@ -256,7 +310,7 @@ export function mountHero(root) {
 			const group = union([leftBox, { x: rightBox.x + dx0, y: rightBox.y, w: rightBox.w, h: rightBox.h }]);
 			titleScale = Math.min(800 / group.w, 440 / group.h);
 			titleOx = 100 + (800 - group.w * titleScale) / 2 - group.x * titleScale;
-			titleOy = 1150 + (440 - group.h * titleScale) / 2 - group.y * titleScale;
+			titleOy = 1080 + (440 - group.h * titleScale) / 2 - group.y * titleScale;
 			const mapBox = (box) => ({
 				x: titleOx + box.x * titleScale,
 				y: titleOy + box.y * titleScale,
@@ -302,30 +356,30 @@ export function mountHero(root) {
 
 	function render(t) {
 		people.forEach((person) => {
-			const rise = out(seg(t, person.t, 0.8));
-			show(person.figure, out(seg(t, person.t, 0.55)), 0, 0, mix(1.025, 1, rise));
-			const lit = out(seg(t, person.t, 0.8));
-			person.el.style.filter = lit < 1 ? "brightness(" + mix(0.25, 1, lit) + ") blur(" + (1 - lit) * 0.6 + "cqw)" : "none";
+			const rise = enterEase(seg(t, person.t, 1.2));
+			show(person.figure, rise, 0, 0, mix(1.03, 1, rise));
+			person.el.style.filter = rise < 1 ? "brightness(" + mix(0.6, 1, rise) + ")" : "none";
 		});
 
 		heroCopy.forEach(([start, end], index) => {
-			const visible = Math.min(seg(t, start, 0.35), 1 - seg(t, end - 0.35, 0.35));
+			const visible = Math.min(seg(t, start, 0.5), 1 - seg(t, end - 0.5, 0.5));
 			copies[index].style.opacity = String(visible);
 			copies[index].style.marginTop = (1 - out(seg(t, start, 0.5))) * 1.5 + "cqw";
 		});
 
+		const titleT = t - TITLE_DELAY;
 		const bangDone = 9.9 + 0.18;
-		const gather = mobile ? 0 : io(seg(t, bangDone + 0.15, 0.7));
+		const gather = mobile ? 0 : io(seg(titleT, bangDone + 0.15, 0.7));
 		const leftGather = gather * 344;
 		const rightGather = gather * -86;
-		const leftIn = out(seg(t, 7.15, 0.6));
+		const leftIn = out(seg(titleT, 7.15, 0.6));
 		left.style.opacity = String(leftIn);
 		left.style.transform = "translate(" + leftGather + "px, " + ((1 - leftIn) * 1.2) + "cqw)";
 
-		const grow = out(seg(t, 7.9, 0.45));
-		const run = io(seg(t, 8.1, 0.8));
+		const grow = out(seg(titleT, 7.9, 0.45));
+		const run = io(seg(titleT, 8.1, 0.8));
 		const head = mix(geo.X0, geo.X1, Math.max(grow * 0.2, run));
-		const fly = io(seg(t, 9.3, 0.65));
+		const fly = io(seg(titleT, 9.3, 0.65));
 		const shift = geo.dx * fly;
 		line.setAttribute("x1", String(geo.X0));
 		line.setAttribute("x2", String(head));
@@ -333,12 +387,12 @@ export function mountHero(root) {
 		line.setAttribute("y2", String(geo.LY));
 		line.style.opacity = grow && !fly ? "1" : "0";
 
-		const rightIn = out(seg(t, 8.75, 0.4));
+		const rightIn = out(seg(titleT, 8.75, 0.4));
 		const rightShift = (1 - rightIn) * -2.5 + (shift / geo.W) * 100;
 		right.style.opacity = String(rightIn);
 		right.style.transform = "translate(calc(" + rightShift + "cqw + " + rightGather + "px), 0)";
 
-		const morph = seg(t, 9.9, 0.18);
+		const morph = seg(titleT, 9.9, 0.18);
 		const bangScale = morph ? 1 + Math.sin(morph * Math.PI) * 0.45 - (1 - out(morph)) * 0.8 : 0;
 		bang.style.opacity = String(cl(morph * 3) * rightIn);
 		bang.style.transform = "translate(calc(" + rightShift + "cqw + " + rightGather + "px), 0) scale(" + (bangScale || 0) + ")";
@@ -355,8 +409,8 @@ export function mountHero(root) {
 		baton.style.opacity = fly ? String(1 - morph) : "0";
 
 		const glintAt = bangDone + 0.15 + 0.7 + 0.1;
-		const silver = calm ? 0 : seg(t, glintAt, 0.6);
-		const phase = ((t - (glintAt + 0.25)) % 3.2 + 3.2) % 3.2;
+		const silver = calm ? 0 : seg(titleT, glintAt, 0.6);
+		const phase = ((titleT - (glintAt + 0.25)) % 3.2 + 3.2) % 3.2;
 		const sweep = mix(-0.15, 1.2, io(cl(phase / 1.6))) * geo.W;
 		const px = stage.clientWidth / geo.W;
 		glints.forEach((glint) => {
@@ -387,9 +441,16 @@ export function mountHero(root) {
 		}
 		render(time);
 	});
+	const decoded = Promise.all(people.map((person) => {
+		if (!person.el || !person.el.decode) {
+			return Promise.resolve();
+		}
+		return person.el.decode().catch(() => {});
+	}));
 	Promise.all([
 		fetch("images/hero/doctors/layout.json").then((response) => response.json()),
-		fetch("images/hero/doctors/layout-mobile.json").then((response) => response.json())
+		fetch("images/hero/doctors/layout-mobile.json").then((response) => response.json()),
+		decoded
 	]).then(([rows, mobileRows]) => {
 			doctorLayout = {};
 			mobileLayout = {};

@@ -40,9 +40,13 @@
 }
 
 .gd-hero.is-mobile .gd-hero__stage.stage::after {
-	top: 1120px;
+	top: 850px;
+	right: -100%;
 	bottom: auto;
-	height: 500px;
+	left: -100%;
+	z-index: 80;
+	height: 4000px;
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.7) 70px, #000 130px, #000 100%);
 }
 
 .gd-hero__cast {
@@ -62,7 +66,8 @@
 	position: absolute;
 	inset: 0;
 	display: block;
-	transform-origin: center top;
+	opacity: 0;
+	transform-origin: center bottom;
 	will-change: transform, opacity;
 }
 
@@ -143,9 +148,23 @@
 }
 
 .gd-hero.is-mobile .gd-hero__copy {
-	top: 1350px;
+	top: 1300px;
+	z-index: 90;
 	font-size: 5.6cqw;
 	letter-spacing: 0.12em;
+}
+
+.gd-hero.is-mobile .gd-hero__title,
+.gd-hero.is-mobile .gd-hero__bang {
+	z-index: 90;
+}
+
+.gd-hero.is-mobile .gd-hero__glint {
+	z-index: 91;
+}
+
+.gd-hero.is-mobile .gd-hero__marks {
+	z-index: 92;
 }
 
 .gd-hero__marks {
