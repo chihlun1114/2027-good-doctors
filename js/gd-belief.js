@@ -14,12 +14,25 @@ function mountJudges(root) {
 		return;
 	}
 	const mobile = window.matchMedia("(max-width: 767px)");
+	function act3StickScroll() {
+		const track = act3.parentElement;
+		let y = 0;
+		let node = track;
+		while (node) {
+			y += node.offsetTop;
+			node = node.offsetParent;
+		}
+		for (const child of track.children) {
+			if (child === act3) {
+				break;
+			}
+			y += child.offsetHeight;
+		}
+		return y - headerHeight();
+	}
 	function setOpen(open) {
 		box.setAttribute("data-open", open ? "true" : "false");
 		button.setAttribute("aria-expanded", open ? "true" : "false");
-		if (act3) {
-			act3.classList.toggle("is-judges-open", open && mobile.matches);
-		}
 		requestAnimationFrame(() => alignActTitles(root));
 	}
 	function closeJudges() {
@@ -27,6 +40,9 @@ function mountJudges(root) {
 			return;
 		}
 		setOpen(false);
+		if (act3) {
+			act3.classList.remove("is-judges-open");
+		}
 		if (!mobile.matches || !act3) {
 			return;
 		}
@@ -40,7 +56,18 @@ function mountJudges(root) {
 		}
 	}
 	button.addEventListener("click", () => {
-		setOpen(box.getAttribute("data-open") !== "true");
+		const open = box.getAttribute("data-open") !== "true";
+		if (open && mobile.matches && act3) {
+			window.scrollTo({ top: act3StickScroll(), behavior: "instant" });
+			act3.classList.add("is-judges-open");
+			setOpen(true);
+			return;
+		}
+		if (!open) {
+			closeJudges();
+			return;
+		}
+		setOpen(true);
 	});
 	let press = null;
 	document.addEventListener("pointerdown", (event) => {
@@ -599,7 +626,8 @@ function mountStackFade(root, panels) {
 			if (!inner) {
 				continue;
 			}
-			inner.style.opacity = String(Math.max(1 - progress * 1.15, 0));
+			const covered = window.matchMedia("(max-width: 767px)").matches && index === 1 && top <= headerHeight();
+			inner.style.opacity = covered ? "0" : String(Math.max(1 - progress * 1.15, 0));
 			inner.style.transform = "scale(" + (1 - 0.04 * progress) + ") translateY(" + (-18 * progress) + "px)";
 		}
 	}
