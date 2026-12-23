@@ -1,0 +1,266 @@
+[
+  {
+    "file": "gd27-doc-01.webp",
+    "left": -0.1,
+    "top": 51.2,
+    "width": 150.2,
+    "height": 521.8,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-02.webp",
+    "left": 131.8,
+    "top": 42.5,
+    "width": 175.3,
+    "height": 603.5,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-03.webp",
+    "left": 252.9,
+    "top": 49.4,
+    "width": 187.5,
+    "height": 564.0,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-04.webp",
+    "left": 436.2,
+    "top": 54.0,
+    "width": 166.5,
+    "height": 499.0,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-05.webp",
+    "left": 537.8,
+    "top": 35.5,
+    "width": 186.4,
+    "height": 607.3,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-06.webp",
+    "left": 711.2,
+    "top": 56.3,
+    "width": 164.6,
+    "height": 618.7,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-07.webp",
+    "left": 816.8,
+    "top": 43.3,
+    "width": 205.4,
+    "height": 612.1,
+    "z": 10
+  },
+  {
+    "file": "gd27-doc-08.webp",
+    "left": 37.4,
+    "top": 185.1,
+    "width": 195.6,
+    "height": 560.3,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-09.webp",
+    "left": 184.1,
+    "top": 177.5,
+    "width": 187.1,
+    "height": 548.8,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-10.webp",
+    "left": 343.4,
+    "top": 181.1,
+    "width": 195.8,
+    "height": 636.3,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-11.webp",
+    "left": 444.8,
+    "top": 180.8,
+    "width": 203.2,
+    "height": 582.5,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-12.webp",
+    "left": 624.3,
+    "top": 191.2,
+    "width": 155.3,
+    "height": 496.4,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-13.webp",
+    "left": 765.0,
+    "top": 175.1,
+    "width": 178.0,
+    "height": 602.6,
+    "z": 20
+  },
+  {
+    "file": "gd27-doc-14.webp",
+    "left": -13.9,
+    "top": 320.2,
+    "width": 186.4,
+    "height": 534.4,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-15.webp",
+    "left": 147.1,
+    "top": 323.3,
+    "width": 150.9,
+    "height": 489.7,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-16.webp",
+    "left": 295.5,
+    "top": 311.2,
+    "width": 165.5,
+    "height": 586.4,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-17.webp",
+    "left": 417.2,
+    "top": 321.1,
+    "width": 206.6,
+    "height": 588.5,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-18.webp",
+    "left": 475.4,
+    "top": 303.6,
+    "width": 263.8,
+    "height": 589.7,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-19.webp",
+    "left": 674.8,
+    "top": 319.7,
+    "width": 149.0,
+    "height": 573.1,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-20.webp",
+    "left": 815.5,
+    "top": 312.2,
+    "width": 186.6,
+    "height": 549.8,
+    "z": 30
+  },
+  {
+    "file": "gd27-doc-21.webp",
+    "left": 61.0,
+    "top": 445.2,
+    "width": 195.7,
+    "height": 511.6,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-22.webp",
+    "left": 220.5,
+    "top": 447.3,
+    "width": 178.8,
+    "height": 573.3,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-23.webp",
+    "left": 324.2,
+    "top": 449.7,
+    "width": 210.2,
+    "height": 601.5,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-24.webp",
+    "left": 486.5,
+    "top": 449.5,
+    "width": 181.2,
+    "height": 577.6,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-25.webp",
+    "left": 638.2,
+    "top": 446.1,
+    "width": 167.9,
+    "height": 531.7,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-26.webp",
+    "left": 711.9,
+    "top": 456.0,
+    "width": 204.5,
+    "height": 409.8,
+    "z": 40
+  },
+  {
+    "file": "gd27-doc-27.webp",
+    "left": -16.8,
+    "top": 592.7,
+    "width": 206.8,
+    "height": 485.3,
+    "z": 50
+  },
+  {
+    "file": "gd27-doc-28.webp",
+    "left": 65.2,
+    "top": 580.6,
+    "width": 244.0,
+    "height": 434.2,
+    "z": 50
+  },
+  {
+    "file": "gd27-doc-29.webp",
+    "left": 250.5,
+    "top": 581.4,
+    "width": 210.7,
+    "height": 438.0,
+    "z": 50
+  },
+  {
+    "file": "gd27-doc-30.webp",
+    "left": 402.1,
+    "top": 590.8,
+    "width": 208.0,
+    "height": 497.5,
+    "z": 50
+  },
+  {
+    "file": "gd27-doc-31.webp",
+    "left": 490.2,
+    "top": 581.5,
+    "width": 260.1,
+    "height": 529.8,
+    "z": 50
+  },
+  {
+    "file": "gd27-doc-32.webp",
+    "left": 655.6,
+    "top": 591.3,
+    "width": 243.7,
+    "height": 440.2,
+    "z": 50
+  },
+  {
+    "file": "gd27-doc-33.webp",
+    "left": 808.9,
+    "top": 593.3,
+    "width": 209.2,
+    "height": 450.3,
+    "z": 50
+  }
+]

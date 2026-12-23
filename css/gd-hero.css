@@ -36,7 +36,13 @@
 
 .gd-hero.is-mobile .gd-hero__stage.stage {
 	width: 1000px;
-	height: 2030px;
+	height: 1620px;
+}
+
+.gd-hero.is-mobile .gd-hero__stage.stage::after {
+	top: 1120px;
+	bottom: auto;
+	height: 500px;
 }
 
 .gd-hero__cast {
@@ -77,10 +83,6 @@
 	width: 100%;
 	height: 100%;
 	opacity: 1;
-}
-
-.gd-hero.is-mobile .gd-hero__cast li {
-	overflow: hidden;
 }
 
 .gd-hero__title {
@@ -141,7 +143,7 @@
 }
 
 .gd-hero.is-mobile .gd-hero__copy {
-	top: 80%;
+	top: 1350px;
 	font-size: 5.6cqw;
 	letter-spacing: 0.12em;
 }

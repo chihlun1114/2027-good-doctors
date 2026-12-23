@@ -32,24 +32,6 @@ function place(el, x, y, w, h) {
 	el.style.height = h + "px";
 }
 
-function fitCover(img) {
-	const slot = img.closest("li");
-	const slotW = slot.clientWidth;
-	const slotH = slot.clientHeight;
-	const nw = img.naturalWidth;
-	const nh = img.naturalHeight;
-	if (!slotW || !slotH || !nw || !nh) {
-		return;
-	}
-	const scale = Math.max(slotW / nw, slotH / nh);
-	const w = nw * scale;
-	const h = nh * scale;
-	img.style.width = w + "px";
-	img.style.height = h + "px";
-	img.style.left = (slotW - w) / 2 + "px";
-	img.style.top = "0px";
-}
-
 function show(el, opacity, dy, dx, scale) {
 	el.style.opacity = String(opacity);
 	el.style.transform = "translate(" + dx + "cqw, " + dy + "cqw) scale(" + scale + ")";
@@ -116,11 +98,6 @@ export function mountHero(root) {
 			figure.className = "gd-hero__figure";
 			item.parentElement.appendChild(figure);
 			figure.appendChild(item);
-			item.addEventListener("load", () => {
-				if (mobile) {
-					fitCover(item);
-				}
-			});
 		}
 		return { ...person, el: item, figure, slot: item ? item.closest("li") : null, layout: null, t: 0, side: person.cx, row: person.r };
 	});
@@ -150,6 +127,7 @@ export function mountHero(root) {
 	let mobile = null;
 	let geo = null;
 	let doctorLayout = null;
+	let mobileLayout = null;
 	let seed = 20270101;
 	let time = calm ? END : 0;
 	let last = 0;
@@ -202,6 +180,12 @@ export function mountHero(root) {
 	function fitStage() {
 		const heroW = root.clientWidth;
 		const heroH = root.clientHeight;
+		if (mobile) {
+			const scale = Math.min(heroW / 1000, heroH / 1620);
+			const tx = (heroW - 1000 * scale) / 2;
+			stage.style.transform = "translate(" + tx + "px, 0px) scale(" + scale + ")";
+			return;
+		}
 		const canvasW = stage.clientWidth;
 		const canvasH = stage.clientHeight;
 		const headTop = geo && geo.headTop ? geo.headTop : 0;
@@ -224,7 +208,7 @@ export function mountHero(root) {
 	}
 
 	function layout() {
-		if (!doctorLayout) {
+		if (!doctorLayout || !mobileLayout) {
 			return false;
 		}
 		syncHeroFrame(root);
@@ -238,48 +222,51 @@ export function mountHero(root) {
 		mobile = nextMobile;
 		root.classList.toggle("is-mobile", mobile);
 		const W = mobile ? 1000 : 2576;
-		const H = mobile ? 2030 : 1718;
+		const H = mobile ? 1620 : 1718;
 		const S = 2576 / 2351;
 		const k = mobile ? 0.9 : 1;
 		const leftAnchor = mobile ? { ox: 205, oy: 975, x: 130, y: 1380 } : null;
 		const rightAnchor = mobile ? { ox: 1415, oy: 1140, x: 400, y: 1790 } : null;
 		const leftLock = union(["year", "en", "cn"].map((name) => pieceBox(heroTitle[name], leftAnchor, W, H, k)));
 		const rightLock = union(["jb", "stem", "dot"].map((name) => pieceBox(heroTitle[name], rightAnchor, W, H, k)));
-		const leftBox = fitAspect(leftLock, LEFT_ASPECT);
-		const rightBox = fitAspect(rightLock, RIGHT_ASPECT);
-		const stem = pieceBox(heroTitle.stem, rightAnchor, W, H, k);
-		const jb = pieceBox(heroTitle.jb, rightAnchor, W, H, k);
+		let leftBox = fitAspect(leftLock, LEFT_ASPECT);
+		let rightBox = fitAspect(rightLock, RIGHT_ASPECT);
+		let stem = pieceBox(heroTitle.stem, rightAnchor, W, H, k);
+		let jb = pieceBox(heroTitle.jb, rightAnchor, W, H, k);
 		const boxes = [leftBox, rightBox];
 
+		people.forEach((person) => {
+			const spec = mobile ? mobileLayout[person.file] : doctorLayout[person.file];
+			person.side = mobile ? (spec.left + spec.width / 2) / 1000 : person.cx;
+			person.row = mobile ? (person.file <= 7 ? 0 : person.file <= 13 ? 1 : person.file <= 20 ? 2 : person.file <= 26 ? 3 : 4) : person.r;
+			person.layout = spec;
+			place(person.slot, spec.left, spec.top, spec.width, spec.height);
+			person.slot.style.zIndex = String(spec.z);
+			person.el.style.left = "0px";
+			person.el.style.top = "0px";
+			person.el.style.width = "100%";
+			person.el.style.height = "100%";
+		});
+
+		let titleScale = 1;
+		let titleOx = 0;
+		let titleOy = 0;
 		if (mobile) {
-			const sorted = people.slice().sort((a, b) => a.r - b.r || a.cx - b.cx);
-			let cursor = 0;
-			[5, 5, 5, 4, 4, 5, 5].forEach((count, row) => {
-				sorted.slice(cursor, cursor + count).sort((a, b) => a.cx - b.cx).forEach((person, index) => {
-					const x = 500 + (index - (count - 1) / 2) * 190;
-					person.side = x / 1000;
-					person.row = row;
-					place(person.slot, x - 115, 60 + row * 168, 230, 260);
-					person.slot.style.zIndex = String(10 + row);
-					person.el.style.width = "";
-					person.el.style.height = "";
-					fitCover(person.el);
-				});
-				cursor += count;
+			const dx0 = 500 - (jb.x + stem.x + stem.w) / 2;
+			const group = union([leftBox, { x: rightBox.x + dx0, y: rightBox.y, w: rightBox.w, h: rightBox.h }]);
+			titleScale = Math.min(800 / group.w, 440 / group.h);
+			titleOx = 100 + (800 - group.w * titleScale) / 2 - group.x * titleScale;
+			titleOy = 1150 + (440 - group.h * titleScale) / 2 - group.y * titleScale;
+			const mapBox = (box) => ({
+				x: titleOx + box.x * titleScale,
+				y: titleOy + box.y * titleScale,
+				w: box.w * titleScale,
+				h: box.h * titleScale
 			});
-		} else {
-			people.forEach((person) => {
-				const spec = doctorLayout[person.file];
-				person.side = person.cx;
-				person.row = person.r;
-				person.layout = spec;
-				place(person.slot, spec.left, spec.top, spec.width, spec.height);
-				person.slot.style.zIndex = String(spec.z);
-				person.el.style.left = "0px";
-				person.el.style.top = "0px";
-				person.el.style.width = "100%";
-				person.el.style.height = "100%";
-			});
+			leftBox = mapBox(leftBox);
+			rightBox = mapBox(rightBox);
+			stem = mapBox(stem);
+			jb = mapBox(jb);
 		}
 
 		place(left, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
@@ -297,12 +284,12 @@ export function mountHero(root) {
 		geo = {
 			W,
 			H,
-			k,
+			k: mobile ? k * titleScale : k,
 			headTop: mobile ? 60 : Math.min(...people.map((person) => person.layout.top)),
 			lockBottom: Math.max(leftBox.y + leftBox.h, rightBox.y + rightBox.h),
-			LY: mobile ? rightAnchor.y + (1254 - 1140) * S * k : 1254 * S,
-			X0: mobile ? 90 : 950 * S,
-			X1: mobile ? 385 : 1402 * S,
+			LY: mobile ? titleOy + (rightAnchor.y + (1254 - 1140) * S * k) * titleScale : 1254 * S,
+			X0: mobile ? titleOx + 90 * titleScale : 950 * S,
+			X1: mobile ? titleOx + 385 * titleScale : 1402 * S,
 			SX: stem.x + stem.w / 2,
 			SY: stem.y + stem.h / 2,
 			SH: stem.h,
@@ -400,13 +387,19 @@ export function mountHero(root) {
 		}
 		render(time);
 	});
-	fetch("images/hero/doctors/layout.json")
-		.then((response) => response.json())
-		.then((rows) => {
+	Promise.all([
+		fetch("images/hero/doctors/layout.json").then((response) => response.json()),
+		fetch("images/hero/doctors/layout-mobile.json").then((response) => response.json())
+	]).then(([rows, mobileRows]) => {
 			doctorLayout = {};
+			mobileLayout = {};
 			rows.forEach((row) => {
 				const file = Number(String(row.file).match(/doc-(\d+)/)[1]);
 				doctorLayout[file] = row;
+			});
+			mobileRows.forEach((row) => {
+				const file = Number(String(row.file).match(/doc-(\d+)/)[1]);
+				mobileLayout[file] = row;
 			});
 			layout();
 			schedule(seed);
