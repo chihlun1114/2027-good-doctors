@@ -40,13 +40,13 @@
 }
 
 .gd-hero.is-mobile .gd-hero__stage.stage::after {
-	top: 850px;
+	top: 820px;
 	right: -100%;
 	bottom: auto;
 	left: -100%;
 	z-index: 80;
 	height: 4000px;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.7) 70px, #000 130px, #000 100%);
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0.22) 70px, rgba(0, 0, 0, 0.52) 140px, rgba(0, 0, 0, 0.8) 210px, #000 260px, #000 100%);
 }
 
 .gd-hero__cast {
