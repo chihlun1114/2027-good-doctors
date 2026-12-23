@@ -8,15 +8,83 @@ function headerHeight() {
 function mountJudges(root) {
 	const button = root.querySelector("[data-gd-judges-btn]");
 	const box = root.querySelector("[data-gd-judges]");
+	const act3 = root.querySelector(".gd-belief__act3");
 	const mark = button && button.querySelector("[data-gd-judges-mark]");
 	if (!button || !box) {
 		return;
 	}
-	button.addEventListener("click", () => {
-		const open = box.getAttribute("data-open") !== "true";
+	const mobile = window.matchMedia("(max-width: 767px)");
+	function setOpen(open) {
 		box.setAttribute("data-open", open ? "true" : "false");
 		button.setAttribute("aria-expanded", open ? "true" : "false");
+		if (act3) {
+			act3.classList.toggle("is-judges-open", open && mobile.matches);
+		}
 		requestAnimationFrame(() => alignActTitles(root));
+	}
+	function closeJudges() {
+		if (box.getAttribute("data-open") !== "true") {
+			return;
+		}
+		setOpen(false);
+		if (!mobile.matches || !act3) {
+			return;
+		}
+		const header = headerHeight();
+		const rect = act3.getBoundingClientRect();
+		const btnRect = button.getBoundingClientRect();
+		const pastAct = rect.bottom <= header || rect.top >= window.innerHeight;
+		const buttonHidden = btnRect.bottom < header || btnRect.top > window.innerHeight;
+		if (pastAct || buttonHidden) {
+			button.scrollIntoView({ behavior: "smooth", block: "center" });
+		}
+	}
+	button.addEventListener("click", () => {
+		setOpen(box.getAttribute("data-open") !== "true");
+	});
+	let press = null;
+	document.addEventListener("pointerdown", (event) => {
+		if (!mobile.matches || box.getAttribute("data-open") !== "true") {
+			press = null;
+			return;
+		}
+		press = { x: event.clientX, y: event.clientY, id: event.pointerId };
+	});
+	document.addEventListener("pointerup", (event) => {
+		if (!press || press.id !== event.pointerId) {
+			return;
+		}
+		const dx = event.clientX - press.x;
+		const dy = event.clientY - press.y;
+		press = null;
+		if (!mobile.matches || box.getAttribute("data-open") !== "true") {
+			return;
+		}
+		if (Math.hypot(dx, dy) > 10) {
+			return;
+		}
+		const target = event.target;
+		if (!(target instanceof Element)) {
+			return;
+		}
+		if (target.closest("a, button")) {
+			return;
+		}
+		if (!box.contains(target)) {
+			closeJudges();
+			return;
+		}
+		if (target === box || target === box.firstElementChild || target.classList.contains("gd-belief__jbox")) {
+			closeJudges();
+		}
+	});
+	document.addEventListener("pointercancel", () => {
+		press = null;
+	});
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && mobile.matches) {
+			closeJudges();
+		}
 	});
 }
 
@@ -203,18 +271,24 @@ export function mountGlass(root) {
 		rebuild(rec);
 	});
 
+	function percentScale() {
+		return window.matchMedia("(max-width: 767px)").matches ? 0.45 : 0.36;
+	}
+
 	function layoutGlass(item) {
 		const fs = parseFloat(getComputedStyle(item.el).fontSize);
 		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const pct = percentScale();
 		const measure = document.createElement("canvas").getContext("2d");
 		measure.font = "900 " + fs + "px " + GLASS_FONT;
 		const digitWidth = measure.measureText("00").width;
-		measure.font = "700 " + fs * 0.36 + "px " + GLASS_FONT;
+		measure.font = "700 " + fs * pct + "px " + GLASS_FONT;
 		const percentWidth = measure.measureText("%").width;
 		const padX = fs * 0.2;
 		const padY = fs * 0.22;
 		const gap = fs * 0.05;
 		item.fs = fs;
+		item.pct = pct;
 		item.dpr = dpr;
 		item.W = Math.ceil(digitWidth + gap + percentWidth + padX * 2);
 		item.H = Math.ceil(fs * 0.92 + padY * 2);
@@ -238,7 +312,7 @@ export function mountGlass(root) {
 		ctx.font = "900 " + item.fs + "px " + GLASS_FONT;
 		ctx.textAlign = "right";
 		mode(text, item.xd, item.yb);
-		ctx.font = "700 " + (item.fs * 0.36) + "px " + GLASS_FONT;
+		ctx.font = "700 " + (item.fs * (item.pct || 0.36)) + "px " + GLASS_FONT;
 		ctx.textAlign = "left";
 		mode("%", item.xp, item.yb);
 	}
@@ -619,7 +693,11 @@ export function mountBelief(root) {
 		return;
 	}
 	const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const applyHeader = () => root.style.setProperty("--gd-header", headerHeight() + "px");
+	const applyHeader = () => {
+		const height = headerHeight() + "px";
+		root.style.setProperty("--gd-header", height);
+		root.style.setProperty("--header-h", height);
+	};
 	applyHeader();
 	window.addEventListener("resize", applyHeader);
 	mountJudges(root);

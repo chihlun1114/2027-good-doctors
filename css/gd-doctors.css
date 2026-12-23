@@ -219,7 +219,7 @@ html.gd-doctors-info-open {
 		inset -1px -1px 1px 1px rgba(255, 255, 255, 0.5),
 		0 6px 6px rgba(42, 37, 82, 0.16),
 		0 0 20px rgba(42, 37, 82, 0.1);
-	color: #f4f1ea;
+	color: #3e356b;
 	font: inherit;
 	font-size: clamp(14px, 1.7vw, 22px);
 	font-weight: 700;
@@ -265,7 +265,7 @@ html.gd-doctors-info-open {
 
 .gd-doctors__filter.is-active {
 	background: linear-gradient(145deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.4));
-	color: #3e356b;
+	color: #fff;
 	box-shadow:
 		inset 2px 2px 1px 0 rgba(255, 255, 255, 0.72),
 		inset -1px -1px 1px 1px rgba(255, 255, 255, 0.55),
