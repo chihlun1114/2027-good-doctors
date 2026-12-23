@@ -666,22 +666,25 @@
 		left: 50%;
 		bottom: 28px;
 		transform: translateX(-50%);
-		gap: 10px;
+		gap: 12px;
 		align-items: center;
 	}
 
 	.gd-belief.is-pin .gd-belief__dots i {
-		width: 8px;
-		height: 8px;
+		box-sizing: border-box;
+		width: 10px;
+		height: 10px;
 		border-radius: 50%;
-		background: var(--gd-ink);
-		opacity: 0.25;
-		transition: opacity 0.3s, transform 0.3s;
+		border: 1.5px solid #fff;
+		background: transparent;
+		opacity: 1;
+		transition: background 0.3s, border-color 0.3s;
 	}
 
 	.gd-belief.is-pin .gd-belief__dots i.is-on {
-		opacity: 0.9;
-		transform: scale(1.35);
+		background: #fff;
+		border-color: #fff;
+		opacity: 1;
 	}
 
 	.gd-belief.is-pin .gd-belief__txt { font-size: clamp(13px, 1.85vh, 16px); }
@@ -741,17 +744,5 @@
 	.gd-belief__steps.is-play .gd-belief__arrow {
 		animation-duration: 0.01s;
 		animation-delay: 0s;
-	}
-}
-
-@media (min-width: 768px) {
-	.gd-belief.is-pin .gd-belief__dots i {
-		background: #fff;
-		opacity: 0.45;
-		box-shadow: 0 0 4px rgba(40, 20, 80, .35);
-	}
-
-	.gd-belief.is-pin .gd-belief__dots i.is-on {
-		opacity: 1;
 	}
 }
