@@ -7,6 +7,35 @@ const RIGHT_SRC = "images/hero/hero-title-right.svg";
 const LEFT_ASPECT = 342.47 / 167.87;
 const RIGHT_ASPECT = 221.19 / 88.93;
 const BANG_SPLIT = 0.9;
+const MOBILE_SCALE = {
+	29: 0.91, 30: 0.91, 31: 0.91, 32: 0.91, 33: 0.91,
+	23: 0.93, 24: 0.93,
+	17: 0.93
+};
+const MOBILE_ROWS = [6, 5, 6, 5, 6, 5];
+const MOBILE_FACES = MOBILE_ROWS.flatMap((count, row) =>
+	Array.from({ length: count }, (_, index) => ({
+		cx: 500 + (index - (count - 1) / 2) * 140,
+		cy: 100 + row * 120
+	}))
+);
+
+function scaleMobileLayout(rows) {
+	return rows
+		.slice()
+		.sort((a, b) => a.file.localeCompare(b.file))
+		.map((person, index) => {
+			const scale = MOBILE_SCALE[index + 1] ?? 1;
+			const face = MOBILE_FACES[index];
+			return {
+				...person,
+				left: face.cx + (person.left - face.cx) * scale,
+				top: face.cy + (person.top - face.cy) * scale,
+				width: person.width * scale,
+				height: person.height * scale
+			};
+		});
+}
 
 const cl = (x) => Math.max(0, Math.min(1, x));
 const seg = (t, a, d) => cl((t - a) / d);
@@ -160,6 +189,29 @@ export function mountHero(root) {
 	let geo = null;
 	let doctorLayout = null;
 	let mobileLayout = null;
+	const labelMode = new URLSearchParams(window.location.search).has("label");
+	let labelLayer = null;
+
+	function syncLabels() {
+		if (!labelMode) {
+			return;
+		}
+		if (!labelLayer) {
+			labelLayer = document.createElement("div");
+			labelLayer.className = "gd-hero__labels";
+			labelLayer.setAttribute("aria-hidden", "true");
+			MOBILE_FACES.forEach((face, index) => {
+				const mark = document.createElement("span");
+				mark.className = "gd-hero__label";
+				mark.textContent = String(index + 1);
+				mark.style.left = face.cx + "px";
+				mark.style.top = face.cy + "px";
+				labelLayer.appendChild(mark);
+			});
+			stage.appendChild(labelLayer);
+		}
+		labelLayer.hidden = !mobile;
+	}
 	let seed = 20270101;
 	let time = calm ? END : 0;
 	let last = 0;
@@ -351,6 +403,7 @@ export function mountHero(root) {
 		};
 		marks.setAttribute("viewBox", "0 0 " + W + " " + H);
 		fitStage();
+		syncLabels();
 		return true;
 	}
 
@@ -458,7 +511,7 @@ export function mountHero(root) {
 				const file = Number(String(row.file).match(/doc-(\d+)/)[1]);
 				doctorLayout[file] = row;
 			});
-			mobileRows.forEach((row) => {
+			scaleMobileLayout(mobileRows).forEach((row) => {
 				const file = Number(String(row.file).match(/doc-(\d+)/)[1]);
 				mobileLayout[file] = row;
 			});
