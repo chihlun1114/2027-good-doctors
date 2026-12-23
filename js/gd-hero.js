@@ -308,7 +308,7 @@ export function mountHero(root) {
 		if (mobile) {
 			const dx0 = 500 - (jb.x + stem.x + stem.w) / 2;
 			const group = union([leftBox, { x: rightBox.x + dx0, y: rightBox.y, w: rightBox.w, h: rightBox.h }]);
-			titleScale = Math.min(800 / group.w, 440 / group.h);
+			titleScale = Math.min(800 / group.w, 440 / group.h) * 1.2;
 			titleOx = 100 + (800 - group.w * titleScale) / 2 - group.x * titleScale;
 			titleOy = 1080 + (440 - group.h * titleScale) / 2 - group.y * titleScale;
 			const mapBox = (box) => ({
