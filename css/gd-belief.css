@@ -474,7 +474,7 @@
 	.gd-belief__act3 {
 		box-sizing: border-box;
 		min-height: var(--act-h);
-		padding: 32px 16px 24px;
+		padding: 64px 16px 28px;
 		align-items: flex-start;
 	}
 
@@ -495,7 +495,7 @@
 	}
 
 	.gd-belief__act2 .gd-belief__wrap {
-		min-height: calc(var(--act-h) - 56px);
+		min-height: calc(var(--act-h) - 92px);
 	}
 
 	.gd-belief .gd-belief__act2 h2,
@@ -510,7 +510,7 @@
 
 	.gd-belief__crit {
 		grid-template-columns: 1fr;
-		gap: 16px;
+		gap: 20px;
 		max-width: none;
 		margin: 0;
 	}
@@ -521,7 +521,7 @@
 	}
 
 	.gd-belief__gnum {
-		font-size: clamp(40px, 7svh, 52px);
+		font-size: clamp(52px, 9svh, 68px);
 		line-height: 1;
 	}
 
@@ -534,15 +534,15 @@
 	}
 
 	.gd-belief .gd-belief__crit h3 {
-		font-size: 18px;
+		font-size: 21px;
 		font-weight: 500;
 		line-height: 1.3;
 	}
 
 	.gd-belief .gd-belief__crit p {
-		margin: 0;
-		font-size: 14px;
-		line-height: 1.45;
+		margin: 2px 0 0;
+		font-size: 16px;
+		line-height: 1.5;
 	}
 
 	.gd-belief__panel.gd-belief__act3,
@@ -553,8 +553,9 @@
 		min-height: calc(100svh - var(--header-h));
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
-		padding-top: 32px;
+		align-items: center;
+		justify-content: center;
+		padding: 28px 16px;
 	}
 
 	.act-dwell {
@@ -573,6 +574,7 @@
 
 	.gd-belief__act3 .gd-belief__in {
 		min-height: calc(var(--act-h) - 56px);
+		justify-content: center;
 	}
 
 	.gd-belief .gd-belief__steps {
@@ -626,6 +628,14 @@
 		position: relative;
 		top: auto;
 		min-height: var(--act-h);
+		align-items: stretch;
+		justify-content: flex-start;
+		padding-top: 64px;
+	}
+
+	.gd-belief__panel.gd-belief__act3.is-judges-open .gd-belief__in,
+	.gd-belief__panel:nth-child(3).is-judges-open .gd-belief__in {
+		justify-content: flex-start;
 	}
 
 	.gd-stats {
