@@ -14,22 +14,6 @@ function mountJudges(root) {
 		return;
 	}
 	const mobile = window.matchMedia("(max-width: 767px)");
-	function act3StickScroll() {
-		const track = act3.parentElement;
-		let y = 0;
-		let node = track;
-		while (node) {
-			y += node.offsetTop;
-			node = node.offsetParent;
-		}
-		for (const child of track.children) {
-			if (child === act3) {
-				break;
-			}
-			y += child.offsetHeight;
-		}
-		return y - headerHeight();
-	}
 	function setOpen(open) {
 		box.setAttribute("data-open", open ? "true" : "false");
 		button.setAttribute("aria-expanded", open ? "true" : "false");
@@ -58,7 +42,6 @@ function mountJudges(root) {
 	button.addEventListener("click", () => {
 		const open = box.getAttribute("data-open") !== "true";
 		if (open && mobile.matches && act3) {
-			window.scrollTo({ top: act3StickScroll(), behavior: "instant" });
 			act3.classList.add("is-judges-open");
 			setOpen(true);
 			return;
@@ -430,7 +413,10 @@ export function mountGlass(root) {
 	let resizeTimer = 0;
 	window.addEventListener("resize", () => {
 		window.clearTimeout(resizeTimer);
-		resizeTimer = window.setTimeout(setupGlass, 150);
+		resizeTimer = window.setTimeout(() => {
+			setupGlass();
+			alignActTitles(root);
+		}, 150);
 	});
 	const fontReady = document.fonts && document.fonts.load
 		? document.fonts.load('900 100px "Noto Sans TC"', "0123456789").catch(() => {})
@@ -719,6 +705,7 @@ async function mountPin(root, panels, reduce) {
 				root.classList.add("is-pin");
 				const realign = () => alignActTitles(root);
 				requestAnimationFrame(realign);
+				window.setTimeout(realign, 220);
 				window.addEventListener("resize", realign);
 				if (document.fonts && document.fonts.ready) {
 					document.fonts.ready.then(realign);
@@ -790,5 +777,6 @@ export function mountBelief(root) {
 		if (glass) {
 			glass.setupGlass();
 		}
+		requestAnimationFrame(() => alignActTitles(root));
 	});
 }
