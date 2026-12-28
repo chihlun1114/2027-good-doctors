@@ -546,7 +546,7 @@
 	}
 
 	.gd-belief__act3 {
-		min-height: 0;
+		min-height: calc(var(--act-h) + 40svh);
 		height: auto;
 		padding: 14vh 16px 40px;
 		margin-bottom: 0;
@@ -557,7 +557,7 @@
 		position: sticky;
 		top: var(--header-h);
 		z-index: 4;
-		min-height: 0;
+		min-height: calc(var(--act-h) + 40svh);
 		height: auto;
 		display: flex;
 		flex-direction: column;
@@ -648,7 +648,7 @@
 	.gd-belief__panel:nth-child(3).is-judges-open {
 		position: relative;
 		top: auto;
-		min-height: 0;
+		min-height: calc(var(--act-h) + 40svh);
 		height: auto;
 		align-items: stretch;
 		justify-content: flex-start;

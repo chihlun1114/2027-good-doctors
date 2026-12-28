@@ -520,19 +520,49 @@ function mountChain(root, reduce) {
 	}
 	if (mobile.matches) {
 		let flowPlayed = false;
+		let lockTimer = 0;
+		function lockFlow() {
+			chain.classList.add("is-played");
+		}
+		function playFlow() {
+			if (flowPlayed) {
+				return;
+			}
+			flowPlayed = true;
+			chain.classList.remove("is-play", "is-played");
+			void chain.offsetWidth;
+			chain.classList.add("is-play");
+			io.disconnect();
+			window.removeEventListener("scroll", onScrollCheck);
+			window.clearTimeout(lockTimer);
+			lockTimer = window.setTimeout(lockFlow, 2800);
+		}
+		function stepsReady() {
+			const rect = chain.getBoundingClientRect();
+			if (rect.height < 24) {
+				return false;
+			}
+			const visible = Math.min(rect.bottom, window.innerHeight * 0.9) - Math.max(rect.top, 0);
+			return visible >= rect.height * 0.35;
+		}
+		function onScrollCheck() {
+			if (stepsReady()) {
+				playFlow();
+			}
+		}
 		const io = new IntersectionObserver((entries) => {
 			entries.forEach((entry) => {
-				if (entry.isIntersecting && !flowPlayed) {
-					flowPlayed = true;
-					chain.classList.add("is-play");
-					io.disconnect();
+				if (entry.isIntersecting && entry.intersectionRatio >= 0.35 && !flowPlayed) {
+					playFlow();
 				}
 			});
-		}, { threshold: 0.35, rootMargin: "0px 0px -10% 0px" });
+		}, { threshold: [0, 0.35, 0.6], rootMargin: "0px 0px -10% 0px" });
 		io.observe(chain);
+		window.addEventListener("scroll", onScrollCheck, { passive: true });
 		chain.addEventListener("animationend", (event) => {
 			if (event.target.matches(".gd-belief__node:last-child .gd-belief__step")) {
-				chain.classList.add("is-played");
+				window.clearTimeout(lockTimer);
+				lockFlow();
 			}
 		});
 		return;
