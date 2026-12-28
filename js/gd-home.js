@@ -1,5 +1,6 @@
 import { mountHero } from "./gd-hero.js";
 import { mountBelief, mountClouds, mountGlass } from "./gd-belief.js";
+import { mountStats } from "./gd-stats.js";
 import { mountDoctors } from "./gd-doctors.js";
 import { mountPodcast } from "./gd-podcast.js";
 import { mountForum } from "./gd-event.js";
@@ -10,6 +11,7 @@ import { mountForum } from "./gd-event.js";
  */
 mountHero(document.querySelector(".gd-hero"));
 mountBelief(document.querySelector("[data-gd-belief]"));
+mountStats(document.querySelector(".gd-stats"));
 mountClouds(document.querySelector(".gd-archive"), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 mountDoctors(document.querySelector("[data-gd-doctors]"));
 mountGlass(document.querySelector("[data-gd-doctors]"));
