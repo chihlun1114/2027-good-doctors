@@ -545,36 +545,57 @@
 		line-height: 1.5;
 	}
 
+	.gd-belief__act3 {
+		min-height: 0;
+		height: auto;
+		padding: 14vh 16px 40px;
+		margin-bottom: 0;
+	}
+
 	.gd-belief__panel.gd-belief__act3,
 	.gd-belief__panel:nth-child(3) {
 		position: sticky;
 		top: var(--header-h);
 		z-index: 4;
-		min-height: calc(100svh - var(--header-h));
+		min-height: 0;
+		height: auto;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		padding: 28px 16px;
+		align-items: stretch;
+		justify-content: flex-start;
+		padding: 14vh 16px 40px;
+		margin-bottom: 0;
 	}
 
 	.act-dwell {
-		display: block;
-		height: 40svh;
+		display: none;
+		height: 0;
 	}
 
 	.gd-belief__act3 .gd-belief__wrap,
 	.gd-belief__act3 .gd-belief__in {
 		display: flex;
 		flex-direction: column;
-		flex: 1 1 auto;
+		flex: 0 0 auto;
 		width: 100%;
 		min-height: 0;
+		height: auto;
 	}
 
 	.gd-belief__act3 .gd-belief__in {
-		min-height: calc(var(--act-h) - 56px);
-		justify-content: center;
+		min-height: 0;
+		justify-content: flex-start;
+	}
+
+	.gd-belief__steps:not(.is-play):not(.is-played) .gd-belief__step,
+	.gd-belief__steps:not(.is-play):not(.is-played) .gd-belief__arrow {
+		opacity: 0;
+	}
+
+	.gd-belief__steps.is-played .gd-belief__step,
+	.gd-belief__steps.is-played .gd-belief__arrow {
+		animation: none;
+		opacity: 1;
 	}
 
 	.gd-belief .gd-belief__steps {
@@ -627,10 +648,11 @@
 	.gd-belief__panel:nth-child(3).is-judges-open {
 		position: relative;
 		top: auto;
-		min-height: var(--act-h);
+		min-height: 0;
+		height: auto;
 		align-items: stretch;
 		justify-content: flex-start;
-		padding-top: 64px;
+		padding: 14vh 16px 40px;
 	}
 
 	.gd-belief__panel.gd-belief__act3.is-judges-open .gd-belief__in,

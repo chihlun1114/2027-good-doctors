@@ -510,8 +510,31 @@ function mountChain(root, reduce) {
 	if (!act || !chain) {
 		return;
 	}
+	const mobile = window.matchMedia("(max-width: 767px)");
 	if (reduce || !("IntersectionObserver" in window)) {
 		chain.classList.add("is-play");
+		if (mobile.matches) {
+			chain.classList.add("is-played");
+		}
+		return;
+	}
+	if (mobile.matches) {
+		let flowPlayed = false;
+		const io = new IntersectionObserver((entries) => {
+			entries.forEach((entry) => {
+				if (entry.isIntersecting && !flowPlayed) {
+					flowPlayed = true;
+					chain.classList.add("is-play");
+					io.disconnect();
+				}
+			});
+		}, { threshold: 0.35, rootMargin: "0px 0px -10% 0px" });
+		io.observe(chain);
+		chain.addEventListener("animationend", (event) => {
+			if (event.target.matches(".gd-belief__node:last-child .gd-belief__step")) {
+				chain.classList.add("is-played");
+			}
+		});
 		return;
 	}
 	chain.classList.add("is-pre");
