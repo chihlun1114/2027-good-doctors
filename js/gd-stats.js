@@ -2,60 +2,86 @@ export function mountStats(section) {
 	if (!section) {
 		return;
 	}
-	const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const strips = [];
+	const items = [...section.querySelectorAll(".gd-stats__item")];
+	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+	let played = false;
+	let timers = [];
+	let frameIds = [];
 
-	section.querySelectorAll(".gd-stats__item").forEach((item, index) => {
-		item.style.setProperty("--delay", index * 0.12 + "s");
-		const num = item.querySelector(".gd-stats__num");
-		if (!num) {
+	function clearAnimations() {
+		timers.forEach(clearTimeout);
+		timers = [];
+		frameIds.forEach(cancelAnimationFrame);
+		frameIds = [];
+	}
+
+	function showFinal() {
+		section.classList.remove("is-motion");
+		items.forEach((item) => {
+			const num = item.querySelector(".gd-stats__num");
+			num.textContent = num.dataset.gdStat;
+		});
+	}
+
+	function updateValue(node, progress, target) {
+		const eased = 1 - Math.pow(1 - progress, 3);
+		node.textContent = String(Math.round(target * eased));
+	}
+
+	function animateNumber(node, target, duration) {
+		let start = null;
+		function tick(time) {
+			if (start === null) {
+				start = time;
+			}
+			const progress = Math.min((time - start) / duration, 1);
+			updateValue(node, progress, target);
+			if (progress < 1) {
+				frameIds.push(requestAnimationFrame(tick));
+			} else {
+				node.textContent = String(target);
+			}
+		}
+		frameIds.push(requestAnimationFrame(tick));
+	}
+
+	function reveal() {
+		clearAnimations();
+		played = true;
+		if (reducedMotion.matches) {
+			showFinal();
 			return;
 		}
-		const value = num.dataset.gdStat || num.textContent.trim();
-		const loops = value.length === 1 ? 2 : 1;
-		num.textContent = "";
-		num.setAttribute("aria-hidden", "true");
-		const sr = document.createElement("span");
-		sr.className = "gd-stats__sr";
-		sr.textContent = value;
-		num.before(sr);
-
-		[...value].forEach((digitChar) => {
-			const end = loops * 10 + Number(digitChar);
-			const digit = document.createElement("span");
-			const strip = document.createElement("span");
-			digit.className = "gd-stats__digit";
-			strip.className = "gd-stats__strip";
-			for (let n = 0; n <= end; n += 1) {
-				const cell = document.createElement("span");
-				cell.textContent = String(n % 10);
-				strip.append(cell);
-			}
-			digit.append(strip);
-			num.append(digit);
-			strips.push({ strip, end });
+		section.classList.add("is-motion");
+		items.forEach((item) => {
+			item.classList.remove("is-revealed");
+			item.querySelector(".gd-stats__num").textContent = "0";
 		});
-	});
-
-	section.classList.add("is-ready");
-
-	const play = () => {
-		section.classList.add("is-play");
-		strips.forEach(({ strip, end }) => {
-			strip.style.transform = "translateY(" + (-end * 1.1) + "em)";
+		void section.offsetHeight;
+		items.forEach((item, index) => {
+			timers.push(setTimeout(() => {
+				item.classList.add("is-revealed");
+				const num = item.querySelector(".gd-stats__num");
+				animateNumber(num, Number(num.dataset.gdStat), 1100);
+			}, 180 + index * 280));
 		});
-	};
+	}
 
-	if (reduce || !("IntersectionObserver" in window)) {
-		play();
+	if (reducedMotion.matches || !("IntersectionObserver" in window)) {
+		showFinal();
 		return;
 	}
 
-	const io = new IntersectionObserver(([entry]) => {
-		if (entry.intersectionRatio >= 0.4) {
-			play();
-			io.disconnect();
+	section.classList.add("is-motion");
+	items.forEach((item) => {
+		item.querySelector(".gd-stats__num").textContent = "0";
+	});
+
+	const observer = new IntersectionObserver((entries) => {
+		if (entries.some((entry) => entry.isIntersecting) && !played) {
+			reveal();
+			observer.disconnect();
 		}
-	}, { threshold: 0.4 });
-	io.observe(section);
+	}, { threshold: 0, rootMargin: "0px 0px -20% 0px" });
+	observer.observe(section);
 }
