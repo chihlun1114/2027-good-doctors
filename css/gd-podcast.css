@@ -11,10 +11,18 @@
 	text-align: center;
 }
 
-.gd-podcast__head h2 {
-	font-size: clamp(26px, 3vw, 36px);
-	font-weight: 800;
-	letter-spacing: 0.06em;
+.gd-podcast__head h2,
+.gd-podcast__subtitle {
+	margin: 0;
+	font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+	font-size: clamp(27px, 3vw, 36px);
+	font-weight: 900;
+	letter-spacing: 0.02em;
+	line-height: 1.35;
+}
+
+.gd-podcast__subtitle {
+	margin-top: 6px;
 }
 
 .gd-podcast__layout {
@@ -172,8 +180,9 @@
 		padding: 0 16px;
 	}
 
-	.gd-podcast__head h2 {
-		font-size: 22px;
+	.gd-podcast__head h2,
+	.gd-podcast__subtitle {
+		font-size: 27px;
 		letter-spacing: 0.02em;
 	}
 

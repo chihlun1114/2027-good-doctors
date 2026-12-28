@@ -55,9 +55,10 @@
 
 .gd-event .gd-event__title {
 	margin: 0;
-	font-size: clamp(26px, 3vw, 36px);
-	font-weight: 800;
-	letter-spacing: 0.06em;
+	font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+	font-size: clamp(27px, 3vw, 36px);
+	font-weight: 900;
+	letter-spacing: 0.02em;
 	line-height: 1.35;
 }
 
@@ -364,7 +365,7 @@
 	}
 
 	.gd-event .gd-event__title {
-		font-size: 22px;
+		font-size: 27px;
 		letter-spacing: 0.02em;
 		line-height: 1.45;
 	}
