@@ -521,6 +521,31 @@ html.gd-doctors-info-open {
 }
 
 @media (min-width: 1024px) {
+	.gd-doctors__info.is-interview {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.gd-doctors__info.is-interview .gd-doctors__meta,
+	.gd-doctors__info.is-interview .gd-doctors__name,
+	.gd-doctors__info.is-interview .gd-doctors__recommender,
+	.gd-doctors__info.is-interview .gd-doctors__recommendation,
+	.gd-doctors__info.is-interview .gd-doctors__more {
+		flex: 0 0 auto;
+	}
+
+	.gd-doctors__info.is-interview .gd-doctors__photo {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
+	.gd-doctors__info.is-interview .gd-doctors__photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center top;
+	}
+
 	.gd-doctors .gd-doctors__tagline {
 		font-size: calc(clamp(16px, 5.4cqw, 28px) + 3px);
 		letter-spacing: 0.08em;

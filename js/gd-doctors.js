@@ -25,6 +25,7 @@ function image(root, field, src, alt) {
 
 function renderMore(root, doctor) {
 	const more = root.querySelector("[data-gd-field='more']");
+	const info = root.querySelector(".gd-doctors__info");
 	if (!more) {
 		return;
 	}
@@ -32,10 +33,16 @@ function renderMore(root, doctor) {
 	if (!doctor.interview && !url) {
 		more.hidden = true;
 		more.removeAttribute("href");
+		if (info) {
+			info.classList.remove("is-interview");
+		}
 		return;
 	}
 	more.hidden = false;
 	more.textContent = "閱讀更多";
+	if (info) {
+		info.classList.add("is-interview");
+	}
 	if (url) {
 		more.href = url;
 		more.target = "_blank";

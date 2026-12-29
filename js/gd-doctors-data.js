@@ -51,7 +51,7 @@ const warmTests = [
 		recommender: "台灣婦產科醫學會推薦",
 		recommendation: "推動遺傳疾病篩檢及胚胎著床前基因診斷，提供高風險孕婦個人化的產前諮詢與照護。將醫學中心等級的高危妊娠與遺傳基因諮詢帶入雲林偏鄉，優化高危妊娠轉診與諮詢流程。",
 		interview: true,
-		articleUrl: ""
+		articleUrl: "https://www.commonhealth.com.tw/article/95118"
 	},
 	{
 		specialty: "中醫科",
@@ -71,7 +71,7 @@ const warmTests = [
 		recommender: "台灣神經學學會推薦",
 		recommendation: "支援岡山地區神經科門診10年。擔任超越巔峰關懷協會理事長6年，推動庇護工作坊提供病友工作機會及訓練，提供衛教、心理支持與權益協助。",
 		interview: true,
-		articleUrl: ""
+		articleUrl: "https://www.commonhealth.com.tw/article/95089"
 	},
 	{
 		specialty: "兒科",
@@ -91,7 +91,7 @@ const warmTests = [
 		recommender: "中華民國重症醫學會推薦",
 		recommendation: "尊重原住民文化與蘭嶼習俗，建立制度，協助離島末期病人搭醫療專機安寧返鄉；也在加護病房推動醫病共享決策，改善生命末期照護品質。",
 		interview: true,
-		articleUrl: ""
+		articleUrl: "https://www.commonhealth.com.tw/article/95105"
 	}
 ];
 
@@ -327,7 +327,7 @@ const ruralDoctors = [
 		recommender: "中華民國牙醫師公會全國聯合會推薦",
 		recommendation: "建立牙醫到宅醫療團隊，走進行動不便病人家中，並協助推動服務納入健保；將牙醫到宅醫療與咀嚼吞嚥障礙列為牙醫系必修課，培育能走入居家服務的牙醫。",
 		interview: true,
-		articleUrl: "",
+		articleUrl: "https://www.commonhealth.com.tw/article/95178",
 		id: "rural-03",
 		order: 3,
 		footInset: 2.418,

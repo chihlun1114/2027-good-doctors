@@ -62,15 +62,16 @@
 	line-height: 1.35;
 }
 
-.gd-event__lead {
+.gd-event .gd-event__lead {
 	max-width: 38em;
-	margin: 18px auto 0;
+	margin: 36px auto 0;
 	color: var(--gd-ink-soft);
 	font-size: 16px;
 	line-height: 1.85;
+	text-align: center;
 }
 
-.gd-event__lead + .gd-event__lead {
+.gd-event .gd-event__lead + .gd-event__lead {
 	margin-top: 14px;
 }
 
@@ -361,7 +362,7 @@
 
 	.gd-event__copy {
 		padding: 0 20px;
-		text-align: left;
+		text-align: center;
 	}
 
 	.gd-event .gd-event__title {
@@ -370,11 +371,12 @@
 		line-height: 1.45;
 	}
 
-	.gd-event__lead {
+	.gd-event .gd-event__lead {
 		max-width: none;
-		margin-top: 14px;
+		margin-top: 28px;
 		font-size: 15px;
 		line-height: 1.8;
+		text-align: center;
 	}
 
 	.gd-event__wall {
