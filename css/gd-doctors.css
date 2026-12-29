@@ -550,6 +550,22 @@ html.gd-doctors-info-open {
 		transform: translateX(-50%);
 	}
 
+	.gd-doctors__step {
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: #f4f1ea;
+	}
+
+	.gd-doctors__step:hover {
+		background: transparent;
+		color: #f4f1ea;
+	}
+
+	.gd-doctors__count {
+		font-size: calc(clamp(36px, 4.4vw, 56px) * 0.8);
+	}
+
 	.gd-doctors__eyebrow {
 		display: none;
 	}

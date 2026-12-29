@@ -9,7 +9,7 @@
 	position: relative;
 	overflow: hidden;
 	background: #d8d3dc;
-	padding: 8% 0 15%;
+	padding: clamp(40px, 4vw, 64px) 0 clamp(44px, 4.2vw, 68px);
 }
 
 .gd-archive__bg {
@@ -89,7 +89,7 @@
 	display: block;
 	margin: 28px 0 0;
 	color: #1c1c1c;
-	font-size: 18px;
+	font-size: 27px;
 	font-weight: 700;
 	line-height: 1.4;
 	text-align: center;
@@ -191,6 +191,10 @@
 }
 
 @media (max-width: 767px) {
+	.gd-archive {
+		padding: 24px 0 28px;
+	}
+
 	.gd-archive__inner {
 		padding: 0 44px;
 	}
@@ -211,7 +215,7 @@
 		flex-direction: column;
 		align-items: center;
 		margin-top: 18px;
-		font-size: 13px;
+		font-size: 19.5px;
 		line-height: 1.35;
 	}
 
