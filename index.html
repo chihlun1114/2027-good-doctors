@@ -771,7 +771,7 @@
 			</div>
 		</section>
 
-		<!-- 06 醫師真本事。播放器與 16 集列表先占位，不接入 YouTube。 -->
+		<!-- 06 醫師真本事。EP01 接入 YouTube；其餘集數尚未上架。 -->
 		<section class="gd-podcast" data-gd-podcast aria-labelledby="gd-podcast-title">
 			<header class="gd-podcast__head">
 				<h2 id="gd-podcast-title">醫生真本事</h2>
@@ -779,21 +779,23 @@
 			</header>
 			<div class="gd-podcast__layout">
 				<div class="gd-podcast__player">
-					<div class="gd-podcast__screen">
-						<div class="gd-ph">YouTube 播放器佔位<br>尚未接入影片</div>
-						<button type="button" class="gd-podcast__play" disabled>播放</button>
-					</div>
+					<div class="gd-podcast__screen" data-gd-podcast-screen></div>
 					<div class="gd-podcast__now">
-						<p class="gd-podcast__ep" data-gd-field="episode-no">EP01｜2027/2/24（三）</p>
-						<h3 data-gd-field="episode-title">一個忘不了的病人，一次改變行醫的選擇</h3>
-						<p class="gd-podcast__meta" data-gd-field="episode-date">主持人 黃倩萍｜每集約 40 分鐘</p>
-						<p class="gd-podcast__meta">支持台灣醫療人才，讓好醫生的精神持續傳承｜策略夥伴 LOGO 示意</p>
-						<p class="gd-podcast__meta">Podcast 版本｜聽康健｜連結尚未提供</p>
+						<div class="gd-podcast__copy">
+							<p class="gd-podcast__ep" data-gd-field="episode-no">EP01｜2027/2/24（三）</p>
+							<h3 data-gd-field="episode-title">一個忘不了的病人，一次改變行醫的選擇</h3>
+							<p class="gd-podcast__meta">主持人 黃倩萍｜每集約 40 分鐘</p>
+							<p class="gd-podcast__meta">支持台灣醫療人才，讓好醫生的精神持續傳承｜策略夥伴 LOGO 示意</p>
+							<p class="gd-podcast__meta">Podcast 版本｜聽康健</p>
+						</div>
+						<a class="gd-podcast__listen" href="https://reurl.cc/xKREZ4" target="_blank" rel="noopener" aria-label="聽康健 Podcast（另開視窗）">聽康健<br>Podcast</a>
 					</div>
 				</div>
 				<aside class="gd-podcast__side">
-					<p class="gd-podcast__side-label">全 16 集｜點選切換</p>
-					<ul class="gd-podcast__list" data-gd-episode-list></ul>
+					<div class="gd-podcast__side-inner">
+						<p class="gd-podcast__side-label">全 16 集｜點選切換</p>
+						<ul class="gd-podcast__list" data-gd-episode-list></ul>
+					</div>
 				</aside>
 			</div>
 		</section>

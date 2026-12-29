@@ -1,6 +1,7 @@
 /**
  * 2027 年度好醫生名單。
  * 四個舞台：解題王、暖心派、行動咖、神隊友。
+ * 人物與圖片依試算表 A 欄檔名對應，不依列序對 01、02、03。
  * interview 為 true 時顯示「閱讀更多」；articleUrl 有值才連出去。
  * footInset 是全身照底部透明留白占圖片高度的百分比，用來把鞋底對齊。
  */
@@ -122,9 +123,9 @@ const puzzleDoctors = [
 		articleUrl: "",
 		id: "puzzle-01",
 		order: 1,
-		footInset: 1.063,
-		fullBodyImage: "images/doctors/Solving/fullbody/Solving-01-full.webp",
-		profileImage: "images/doctors/Solving/profile/Solving-01-profile.webp"
+		footInset: 1.098,
+		fullBodyImage: "images/doctors/Solving/fullbody/Solving-02-full.webp",
+		profileImage: "images/doctors/Solving/profile/Solving-02-profile.webp"
 	},
 	{
 		group: "puzzle",
@@ -139,9 +140,9 @@ const puzzleDoctors = [
 		articleUrl: "",
 		id: "puzzle-02",
 		order: 2,
-		footInset: 1.098,
-		fullBodyImage: "images/doctors/Solving/fullbody/Solving-02-full.webp",
-		profileImage: "images/doctors/Solving/profile/Solving-02-profile.webp"
+		footInset: 1.149,
+		fullBodyImage: "images/doctors/Solving/fullbody/Solving-07-full.webp",
+		profileImage: "images/doctors/Solving/profile/Solving-07-profile.webp"
 	},
 	{
 		group: "puzzle",
@@ -190,9 +191,9 @@ const puzzleDoctors = [
 		articleUrl: "",
 		id: "puzzle-05",
 		order: 5,
-		footInset: 0.873,
-		fullBodyImage: "images/doctors/Solving/fullbody/Solving-05-full.webp",
-		profileImage: "images/doctors/Solving/profile/Solving-05-profile.webp"
+		footInset: 1.063,
+		fullBodyImage: "images/doctors/Solving/fullbody/Solving-01-full.webp",
+		profileImage: "images/doctors/Solving/profile/Solving-01-profile.webp"
 	},
 	{
 		group: "puzzle",
@@ -224,9 +225,9 @@ const puzzleDoctors = [
 		articleUrl: "",
 		id: "puzzle-07",
 		order: 7,
-		footInset: 1.149,
-		fullBodyImage: "images/doctors/Solving/fullbody/Solving-07-full.webp",
-		profileImage: "images/doctors/Solving/profile/Solving-07-profile.webp"
+		footInset: 0.873,
+		fullBodyImage: "images/doctors/Solving/fullbody/Solving-05-full.webp",
+		profileImage: "images/doctors/Solving/profile/Solving-05-profile.webp"
 	},
 	{
 		group: "puzzle",
@@ -241,9 +242,9 @@ const puzzleDoctors = [
 		articleUrl: "https://www.commonhealth.com.tw/article/95101",
 		id: "puzzle-08",
 		order: 8,
-		footInset: 0.979,
-		fullBodyImage: "images/doctors/Solving/fullbody/Solving-08-full.webp",
-		profileImage: "images/doctors/Solving/profile/Solving-08-profile.webp"
+		footInset: 1.196,
+		fullBodyImage: "images/doctors/Solving/fullbody/Solving-10-full.webp",
+		profileImage: "images/doctors/Solving/profile/Solving-10-profile.webp"
 	},
 	{
 		group: "puzzle",
@@ -275,9 +276,9 @@ const puzzleDoctors = [
 		articleUrl: "",
 		id: "puzzle-10",
 		order: 10,
-		footInset: 1.196,
-		fullBodyImage: "images/doctors/Solving/fullbody/Solving-10-full.webp",
-		profileImage: "images/doctors/Solving/profile/Solving-10-profile.webp"
+		footInset: 0.979,
+		fullBodyImage: "images/doctors/Solving/fullbody/Solving-08-full.webp",
+		profileImage: "images/doctors/Solving/profile/Solving-08-profile.webp"
 	}
 ];
 
@@ -295,9 +296,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-01",
 		order: 1,
-		footInset: 0.92,
-		fullBodyImage: "images/doctors/action/fullbody/action-01-full.webp",
-		profileImage: "images/doctors/action/profile/action-01-profile.webp"
+		footInset: 0.816,
+		fullBodyImage: "images/doctors/action/fullbody/action-05-full.webp",
+		profileImage: "images/doctors/action/profile/action-05-profile.webp"
 	},
 	{
 		group: "rural",
@@ -312,9 +313,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-02",
 		order: 2,
-		footInset: 1.311,
-		fullBodyImage: "images/doctors/action/fullbody/action-02-full.webp",
-		profileImage: "images/doctors/action/profile/action-02-profile.webp"
+		footInset: 2.418,
+		fullBodyImage: "images/doctors/action/fullbody/action-03-full.webp",
+		profileImage: "images/doctors/action/profile/action-03-profile.webp"
 	},
 	{
 		group: "rural",
@@ -329,9 +330,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-03",
 		order: 3,
-		footInset: 2.418,
-		fullBodyImage: "images/doctors/action/fullbody/action-03-full.webp",
-		profileImage: "images/doctors/action/profile/action-03-profile.webp"
+		footInset: 1.311,
+		fullBodyImage: "images/doctors/action/fullbody/action-02-full.webp",
+		profileImage: "images/doctors/action/profile/action-02-profile.webp"
 	},
 	{
 		group: "rural",
@@ -363,9 +364,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-05",
 		order: 5,
-		footInset: 0.816,
-		fullBodyImage: "images/doctors/action/fullbody/action-05-full.webp",
-		profileImage: "images/doctors/action/profile/action-05-profile.webp"
+		footInset: 0.986,
+		fullBodyImage: "images/doctors/action/fullbody/action-08-full.webp",
+		profileImage: "images/doctors/action/profile/action-08-profile.webp"
 	},
 	{
 		group: "rural",
@@ -380,9 +381,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-06",
 		order: 6,
-		footInset: 0.718,
-		fullBodyImage: "images/doctors/action/fullbody/action-06-full.webp",
-		profileImage: "images/doctors/action/profile/action-06-profile.webp"
+		footInset: 1.234,
+		fullBodyImage: "images/doctors/action/fullbody/action-07-full.webp",
+		profileImage: "images/doctors/action/profile/action-07-profile.webp"
 	},
 	{
 		group: "rural",
@@ -397,9 +398,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-07",
 		order: 7,
-		footInset: 1.234,
-		fullBodyImage: "images/doctors/action/fullbody/action-07-full.webp",
-		profileImage: "images/doctors/action/profile/action-07-profile.webp"
+		footInset: 0.92,
+		fullBodyImage: "images/doctors/action/fullbody/action-01-full.webp",
+		profileImage: "images/doctors/action/profile/action-01-profile.webp"
 	},
 	{
 		group: "rural",
@@ -414,9 +415,9 @@ const ruralDoctors = [
 		articleUrl: "",
 		id: "rural-08",
 		order: 8,
-		footInset: 0.986,
-		fullBodyImage: "images/doctors/action/fullbody/action-08-full.webp",
-		profileImage: "images/doctors/action/profile/action-08-profile.webp"
+		footInset: 0.718,
+		fullBodyImage: "images/doctors/action/fullbody/action-06-full.webp",
+		profileImage: "images/doctors/action/profile/action-06-profile.webp"
 	}
 ];
 
@@ -434,9 +435,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-01",
 		order: 1,
-		footInset: 1.098,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-01-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-01-profile.webp"
+		footInset: 1.251,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-03-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-03-profile.webp"
 	},
 	{
 		group: "team",
@@ -451,9 +452,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-02",
 		order: 2,
-		footInset: 0.722,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-02-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-02-profile.webp"
+		footInset: 0.834,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-06-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-06-profile.webp"
 	},
 	{
 		group: "team",
@@ -468,9 +469,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-03",
 		order: 3,
-		footInset: 1.251,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-03-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-03-profile.webp"
+		footInset: 1.146,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-07-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-07-profile.webp"
 	},
 	{
 		group: "team",
@@ -485,9 +486,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-04",
 		order: 4,
-		footInset: 0.707,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-04-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-04-profile.webp"
+		footInset: 1.098,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-01-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-01-profile.webp"
 	},
 	{
 		group: "team",
@@ -519,9 +520,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-06",
 		order: 6,
-		footInset: 0.834,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-06-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-06-profile.webp"
+		footInset: 0.722,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-02-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-02-profile.webp"
 	},
 	{
 		group: "team",
@@ -536,9 +537,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-07",
 		order: 7,
-		footInset: 1.146,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-07-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-07-profile.webp"
+		footInset: 0.892,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-08-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-08-profile.webp"
 	},
 	{
 		group: "team",
@@ -553,9 +554,9 @@ const teamDoctors = [
 		articleUrl: "",
 		id: "team-08",
 		order: 8,
-		footInset: 0.892,
-		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-08-full.webp",
-		profileImage: "images/doctors/Teammate/profile/Teammate-08-profile.webp"
+		footInset: 0.707,
+		fullBodyImage: "images/doctors/Teammate/fullbody/Teammate-04-full.webp",
+		profileImage: "images/doctors/Teammate/profile/Teammate-04-profile.webp"
 	}
 ];
 
