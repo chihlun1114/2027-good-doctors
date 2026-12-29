@@ -7,7 +7,6 @@ html.gd-doctors-info-open {
 .gd-doctors {
 	background: #3e356b;
 	color: #1c1c1c;
-	padding-left: 80px;
 }
 
 .gd-doctors__board {
@@ -33,13 +32,28 @@ html.gd-doctors-info-open {
 	padding: 20px 0 24px;
 }
 
-.gd-doctors .gd-doctors__specialty {
+.gd-doctors__meta {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0 0.15em;
 	margin: 0 var(--gd-info-pad);
 	padding-bottom: 4px;
 	border-bottom: 1px solid #1c1c1c;
-	font-size: 20px;
+}
+
+.gd-doctors .gd-doctors__specialty {
+	margin: 0;
+	font-size: clamp(16px, 1.12vw, 20px);
 	font-weight: 700;
 	line-height: 1.2;
+}
+
+.gd-doctors .gd-doctors__specialty::after {
+	content: "｜";
+	margin-left: 0.2em;
+	font-weight: 400;
+	color: #333333;
 }
 
 .gd-doctors .gd-doctors__name {
@@ -50,11 +64,11 @@ html.gd-doctors-info-open {
 }
 
 .gd-doctors .gd-doctors__title {
-	margin: 8px var(--gd-info-pad) 0;
-	color: #595757;
-	font-size: 14px;
+	margin: 0;
+	color: #333333;
+	font-size: clamp(16px, 1.12vw, 20px);
 	font-weight: 500;
-	line-height: 1.5;
+	line-height: 1.2;
 }
 
 .gd-doctors .gd-doctors__photo {
@@ -77,13 +91,14 @@ html.gd-doctors-info-open {
 	left: 6%;
 	z-index: 1;
 	width: max-content;
-	max-width: min(7.6em, 78%);
+	max-width: calc(100% - 12%);
 	margin: 0;
 	color: #fff;
 	font-family: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "Songti TC", serif;
-	font-size: clamp(22px, 8cqw, 28px);
+	font-size: clamp(16px, 5.4cqw, 28px);
 	font-weight: 700;
 	line-height: 1.35;
+	white-space: nowrap;
 	text-align: left;
 	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.35);
 }
@@ -314,7 +329,7 @@ html.gd-doctors-info-open {
 .gd-doctors__person {
 	position: absolute;
 	left: 0;
-	bottom: 12px;
+	bottom: 0;
 	display: block;
 	height: calc(100% - 12px);
 	margin: 0;
@@ -506,6 +521,11 @@ html.gd-doctors-info-open {
 }
 
 @media (min-width: 1024px) {
+	.gd-doctors .gd-doctors__tagline {
+		font-size: calc(clamp(16px, 5.4cqw, 28px) + 2px);
+		letter-spacing: 0.08em;
+	}
+
 	.gd-doctors__controls,
 	.gd-doctors__eyebrow {
 		display: none;
@@ -594,7 +614,7 @@ html.gd-doctors-info-open {
 		cursor: pointer;
 	}
 
-	.gd-doctors.is-info-open .gd-doctors__specialty {
+	.gd-doctors.is-info-open .gd-doctors__meta {
 		margin-top: 40px;
 	}
 

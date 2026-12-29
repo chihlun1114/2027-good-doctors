@@ -67,6 +67,7 @@ const EASE = 16;
 const MOTION = 0.4;
 const PATH_SCALE = [1, 0.667, 0.473, 0.385, 0.35, 0.333, 0.325];
 const PATH_X = [0, 0.416, 0.643, 0.822, 0.948, 1.067, 1.17];
+const SLOT_X = [0, 0.306, 0.561, 0.774, 0.923, 1.067, 1.17];
 const PATH_Y = [0, 0.126, 0.22, 0.265, 0.299, 0.303, 0.305];
 const PATH_BLUR = [0, 0, 0.3, 1.4, 4, 6.5, 7.5];
 const PATH_OPACITY = [1, 1, 1, 0.95, 0.62, 0.36, 0];
@@ -250,19 +251,41 @@ export function mountDoctors(root) {
 			bodyH = Math.max(160, height / 1.17);
 		}
 		bodyH *= 1.15;
-		const bodyW = bodyH * (850 / 2400);
-		const originX = width * (narrow ? 0.27 : 0.324);
-		const bottom = Math.min(Math.max(0, height - bodyH), Math.max(bodyH * 0.17, height * (narrow ? 0.16 : 0.089) - bodyH * 0.0365));
+		let originX = width * (narrow ? 0.27 : 0.324);
+		let bottom = Math.min(Math.max(0, height - bodyH), Math.max(bodyH * 0.17, height * (narrow ? 0.16 : 0.089) - bodyH * 0.0365));
 		let xScale = 1;
+		let xLast = 0;
 		if (narrow) {
+			const bodyWNarrow = bodyH * (850 / 2400);
 			const reach = samplePath(PATH_X, 4);
-			const half = bodyW * samplePath(PATH_SCALE, 4) / 2;
+			const half = bodyWNarrow * samplePath(PATH_SCALE, 4) / 2;
 			const available = width - 10 - originX - half;
 			if (reach > 0 && reach * bodyH > available) {
 				xScale = Math.max(0.42, available / (bodyH * reach));
 			}
+		} else {
+			const anchorDepth = Math.min(5, Math.max(0, people.length - 2));
+			const anchorLift = bodyH * samplePath(PATH_Y, anchorDepth);
+			bodyH *= 1.1;
+			bottom += anchorLift - bodyH * samplePath(PATH_Y, anchorDepth);
+			const headroom = Math.max(40, height * 0.05);
+			const maxH = height - bottom - headroom;
+			if (maxH > 160 && bodyH > maxH) {
+				bodyH = maxH;
+			}
+			originX = width * 0.266;
+			xLast = width * 0.905;
+			let rise = height * 0.09;
+			const filters = root.querySelector(".gd-doctors__filters");
+			if (filters && runway) {
+				const filterBottom = filters.getBoundingClientRect().bottom - runway.getBoundingClientRect().top;
+				const headGap = height - bottom - bodyH - filterBottom;
+				rise = Math.min(rise, Math.max(0, headGap - 16));
+			}
+			bottom += rise;
 		}
-		metrics = { bodyH, bodyW, originX, bottom, narrow, xScale };
+		const bodyW = bodyH * (850 / 2400);
+		metrics = { bodyH, bodyW, originX, bottom, narrow, xScale, xLast };
 	}
 
 	function renderPose() {
@@ -282,14 +305,16 @@ export function mountDoctors(root) {
 			const index = Number(figure.dataset.gdIndex);
 			const depth = count < 2 ? 0 : wrapDepth(index - pos, count);
 			let scale = 1;
-			let x = 0;
+			let slotX = 0;
 			let y = 0;
 			let blur = motionBlur;
 			let opacity = 1;
 			let z = 4;
 			if (count > 1 && depth >= 0) {
 				scale = samplePath(PATH_SCALE, depth);
-				x = metrics.bodyH * samplePath(PATH_X, depth) * metrics.xScale;
+				slotX = metrics.narrow
+					? metrics.bodyH * samplePath(PATH_X, depth) * metrics.xScale
+					: (metrics.xLast - metrics.originX) * samplePath(SLOT_X, depth) / SLOT_X[5];
 				y = -metrics.bodyH * samplePath(PATH_Y, depth);
 				blur = samplePath(PATH_BLUR, depth) * unit + motionBlur * (depth < 1.6 ? 1 : 0.5);
 				opacity = clamp(samplePath(metrics.narrow ? PATH_OPACITY_NARROW : PATH_OPACITY, depth), 0, 1);
@@ -297,22 +322,22 @@ export function mountDoctors(root) {
 			} else if (count > 1) {
 				const away = -depth;
 				scale = 1 + 0.05 * away;
-				x = -0.9 * metrics.bodyH * away;
+				slotX = -0.9 * metrics.bodyH * away;
 				y = 0;
 				opacity = 1;
 				z = 300;
 			} else {
-				x = Math.max(0, (runway.clientWidth - metrics.bodyW) / 2 - metrics.originX);
+				slotX = Math.max(0, (runway.clientWidth - metrics.bodyW) / 2 - metrics.originX);
 			}
-			figure.style.left = (metrics.originX - metrics.bodyW / 2).toFixed(1) + "px";
-			figure.style.bottom = metrics.bottom.toFixed(1) + "px";
+			const x = metrics.originX - metrics.bodyW / 2 + slotX;
+			figure.style.bottom = (metrics.bottom - y).toFixed(1) + "px";
 			figure.style.width = metrics.bodyW.toFixed(1) + "px";
 			figure.style.height = metrics.bodyH.toFixed(1) + "px";
 			figure.style.zIndex = String(z);
 			figure.style.opacity = opacity.toFixed(3);
 			figure.style.visibility = opacity < 0.005 ? "hidden" : "visible";
 			figure.style.filter = blur > 0.08 ? "blur(" + blur.toFixed(2) + "px)" : "none";
-			figure.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + scale.toFixed(4) + ")";
+			figure.style.transform = "translate3d(" + x.toFixed(1) + "px, 0px, 0) scale(" + scale.toFixed(4) + ")";
 			figure.style.pointerEvents = depth < 0 || opacity < 0.28 ? "none" : "auto";
 			const focused = index === frontIndex;
 			figure.classList.toggle("is-active", focused);
