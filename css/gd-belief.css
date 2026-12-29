@@ -403,7 +403,7 @@
 	border-radius: 30px;
 	opacity: 0;
 	visibility: hidden;
-	transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, margin-top 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.5s;
+	transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, margin-top 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.4s;
 }
 
 .gd-belief__judges[data-open="true"] {
@@ -546,9 +546,9 @@
 	}
 
 	.gd-belief__act3 {
-		min-height: calc(var(--act-h) + 40svh);
+		min-height: var(--act-h);
 		height: auto;
-		padding: 14vh 16px 40px;
+		padding: 14vh 16px 28px;
 		margin-bottom: 0;
 	}
 
@@ -557,19 +557,19 @@
 		position: sticky;
 		top: var(--header-h);
 		z-index: 4;
-		min-height: calc(var(--act-h) + 40svh);
+		min-height: var(--act-h);
 		height: auto;
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
 		justify-content: flex-start;
-		padding: 14vh 16px 40px;
+		padding: 14vh 16px 28px;
 		margin-bottom: 0;
 	}
 
 	.act-dwell {
-		display: none;
-		height: 0;
+		display: block;
+		height: 40svh;
 	}
 
 	.gd-belief__act3 .gd-belief__wrap,
@@ -648,11 +648,11 @@
 	.gd-belief__panel:nth-child(3).is-judges-open {
 		position: relative;
 		top: auto;
-		min-height: calc(var(--act-h) + 40svh);
+		min-height: var(--act-h);
 		height: auto;
 		align-items: stretch;
 		justify-content: flex-start;
-		padding: 14vh 16px 40px;
+		padding: 14vh 16px 28px;
 	}
 
 	.gd-belief__panel.gd-belief__act3.is-judges-open .gd-belief__in,

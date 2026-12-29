@@ -1,4 +1,12 @@
 const DESK = "(min-width:1024px) and (hover:hover) and (prefers-reduced-motion:no-preference)";
+let beliefScrollTrigger = null;
+
+function refreshBeliefScroll() {
+	if (!beliefScrollTrigger) {
+		return;
+	}
+	beliefScrollTrigger.refresh();
+}
 
 function headerHeight() {
 	const header = document.getElementById("ch-header");
@@ -18,6 +26,23 @@ function mountJudges(root) {
 		box.setAttribute("data-open", open ? "true" : "false");
 		button.setAttribute("aria-expanded", open ? "true" : "false");
 		requestAnimationFrame(() => alignActTitles(root));
+		let refreshed = false;
+		const refreshAfter = () => {
+			if (refreshed) {
+				return;
+			}
+			refreshed = true;
+			box.removeEventListener("transitionend", onEnd);
+			refreshBeliefScroll();
+			alignActTitles(root);
+		};
+		const onEnd = (event) => {
+			if (event.target === box && event.propertyName === "grid-template-rows") {
+				refreshAfter();
+			}
+		};
+		box.addEventListener("transitionend", onEnd);
+		window.setTimeout(refreshAfter, 480);
 	}
 	function closeJudges() {
 		if (box.getAttribute("data-open") !== "true") {
@@ -695,6 +720,7 @@ async function mountPin(root, panels, reduce) {
 		const gsap = gsapModule.default || gsapModule.gsap;
 		const ScrollTrigger = triggerModule.ScrollTrigger || triggerModule.default;
 		gsap.registerPlugin(ScrollTrigger);
+		beliefScrollTrigger = ScrollTrigger;
 		const media = gsap.matchMedia();
 		media.add({
 			desk: DESK,
@@ -747,7 +773,10 @@ async function mountPin(root, panels, reduce) {
 			}
 			return mountStackFade(root, panels);
 		});
-		revert = () => media.revert();
+		revert = () => {
+			media.revert();
+			beliefScrollTrigger = null;
+		};
 	} catch (error) {
 		if (!reduce) {
 			revert = mountStackFade(root, panels);
