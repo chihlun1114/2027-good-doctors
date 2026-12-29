@@ -104,40 +104,54 @@
 
 @media (max-width: 680px) {
 	.gd-stats {
-		padding: 8px 21px;
+		padding: 8px 12px;
 	}
 
 	.gd-stats__list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: 16px;
-		row-gap: 12px;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		column-gap: 6px;
+		row-gap: 0;
 	}
 
 	.gd-stats__figure {
-		min-height: 52.8px;
-		gap: 4px;
+		min-height: 36px;
+		gap: 2px;
 	}
 
 	.gd-stats__num {
-		font-size: clamp(44px, 11.2vw, 60.8px);
+		font-size: clamp(26px, 8.2vw, 36px);
 	}
 
 	.gd-stats__unit {
-		font-size: 12.8px;
+		font-size: 11px;
 	}
 
 	.gd-stats__label {
-		font-size: 10.4px;
+		font-size: clamp(9px, 2.4vw, 11px);
+		line-height: 1.35;
 	}
 }
 
 @media (max-width: 350px) {
+	.gd-stats {
+		padding-left: 8px;
+		padding-right: 8px;
+	}
+
 	.gd-stats__list {
-		column-gap: 6px;
+		column-gap: 4px;
 	}
 
 	.gd-stats__num {
-		font-size: 39.2px;
+		font-size: 24px;
+	}
+
+	.gd-stats__unit {
+		font-size: 10px;
+	}
+
+	.gd-stats__label {
+		font-size: 8.5px;
 	}
 }
 
