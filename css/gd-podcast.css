@@ -56,7 +56,8 @@
 .gd-podcast__screen {
 	position: relative;
 	aspect-ratio: 16 / 9;
-	background: #17335a;
+	overflow: hidden;
+	background: #000;
 	scroll-margin-top: 84px;
 }
 
@@ -66,12 +67,19 @@
 .gd-podcast__empty {
 	position: absolute;
 	inset: 0;
+	display: block;
 	width: 100%;
 	height: 100%;
+	max-width: none;
 	border: 0;
 }
 
-.gd-podcast__screen img {
+.gd-podcast__screen iframe {
+	background: #000;
+}
+
+.gd-podcast .gd-podcast__screen img {
+	height: 100%;
 	object-fit: cover;
 }
 
@@ -224,6 +232,11 @@
 @media (max-width: 900px) {
 	.gd-podcast {
 		padding: 24px 16px 32px;
+	}
+
+	/* zoom 會讓手機上的 YouTube 畫面只畫到框高的九成，底下露出白邊 */
+	.gd-podcast__inner {
+		zoom: 1;
 	}
 
 	.gd-podcast__layout {

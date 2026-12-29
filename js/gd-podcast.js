@@ -49,6 +49,22 @@ function renderList(root, activeId) {
 	});
 }
 
+function fitPlayer(screen) {
+	const frame = screen.querySelector("iframe");
+	if (!frame) {
+		return;
+	}
+	const width = screen.clientWidth;
+	const height = screen.clientHeight;
+	if (!width || !height) {
+		return;
+	}
+	frame.style.width = width + "px";
+	frame.style.height = height + "px";
+	frame.setAttribute("width", String(width));
+	frame.setAttribute("height", String(height));
+}
+
 function loadPlayer(screen, episode) {
 	const frame = document.createElement("iframe");
 	frame.src = "https://www.youtube.com/embed/" + episode.youtubeId + "?rel=0&playsinline=1";
@@ -57,6 +73,7 @@ function loadPlayer(screen, episode) {
 	frame.allowFullscreen = true;
 	frame.referrerPolicy = "strict-origin-when-cross-origin";
 	screen.replaceChildren(frame);
+	fitPlayer(screen);
 }
 
 function showCover(screen, episode, onPlay) {
@@ -116,6 +133,10 @@ export function mountPodcast(root) {
 		});
 	}
 
+	function syncPlayerSize() {
+		fitPlayer(screen);
+	}
+
 	function paint() {
 		const episode = currentEpisode();
 		renderNow(root, episode);
@@ -136,6 +157,10 @@ export function mountPodcast(root) {
 	});
 
 	paint();
+	window.addEventListener("resize", syncPlayerSize);
+	if ("ResizeObserver" in window) {
+		new ResizeObserver(syncPlayerSize).observe(screen);
+	}
 
 	if ("IntersectionObserver" in window) {
 		const observer = new IntersectionObserver((entries) => {
