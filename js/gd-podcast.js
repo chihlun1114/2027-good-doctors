@@ -1,16 +1,5 @@
 import { episodes } from "./gd-podcast-data.js";
 
-function renderNow(root, episode) {
-	const no = root.querySelector("[data-gd-field='episode-no']");
-	const title = root.querySelector("[data-gd-field='episode-title']");
-	if (no) {
-		no.textContent = episode.no + "｜" + episode.date;
-	}
-	if (title) {
-		title.textContent = episode.title;
-	}
-}
-
 function renderList(root, activeId) {
 	const list = root.querySelector("[data-gd-episode-list]");
 	if (!list) {
@@ -139,7 +128,6 @@ export function mountPodcast(root) {
 
 	function paint() {
 		const episode = currentEpisode();
-		renderNow(root, episode);
 		renderList(root, episode.id);
 		paintScreen();
 	}
