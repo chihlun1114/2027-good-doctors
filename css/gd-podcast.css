@@ -1,4 +1,5 @@
 .gd-podcast {
+	display: none;
 	box-sizing: border-box;
 	padding: 32px 24px 48px;
 	background: #3e356b;

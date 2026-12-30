@@ -124,6 +124,13 @@ body {
 	color: #094;
 }
 
+#ch-header ul li a.is-disabled,
+#ch-header ul li a.is-disabled:hover {
+	color: #b0b0b0;
+	cursor: default;
+	pointer-events: none;
+}
+
 @media (max-width: 768px) {
 	#ch-header ul li a {
 		font-size: 20px;
