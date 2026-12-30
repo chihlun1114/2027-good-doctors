@@ -398,7 +398,8 @@
 .gd-belief__judges {
 	display: grid;
 	grid-template-rows: 0fr;
-	width: min(680px, 100%);
+	width: fit-content;
+	max-width: min(680px, 100%);
 	margin: 0 auto;
 	border-radius: 30px;
 	opacity: 0;
@@ -452,8 +453,8 @@
 .gd-belief__jbox li b { font-weight: 700; margin-right: 0.35rem; }
 .gd-belief__jbox li b::after { content: "｜"; font-weight: 400; color: var(--gd-ink-soft); margin-left: 0.35rem; }
 
-@media (min-width: 520px) {
-	.gd-belief__jbox ul.is-cols { grid-template-columns: 1fr 1fr; }
+@media (min-width: 640px) {
+	.gd-belief__jbox ul.is-cols { grid-template-columns: minmax(0, max-content) minmax(0, max-content); }
 }
 
 @media (max-width: 767px) {

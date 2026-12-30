@@ -305,9 +305,43 @@ html.gd-doctors-info-open {
 	z-index: 1;
 }
 
-.gd-doctors__runway.is-swap {
+.gd-doctors__cast {
+	position: absolute;
+	inset: 0;
 	opacity: 0;
-	transform: translateX(28px);
+	visibility: hidden;
+	pointer-events: none;
+	transition: none;
+}
+
+.gd-doctors__cast.is-active {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.gd-doctors__cast.is-leaving {
+	opacity: 0;
+	visibility: visible;
+	pointer-events: none;
+	transition: opacity 250ms ease;
+}
+
+.gd-doctors__figure {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transform: translateX(24px);
+}
+
+.gd-doctors__figure.is-shown {
+	opacity: 1;
+	transform: translateX(0);
+}
+
+.gd-doctors__figure.is-entering {
+	opacity: 0;
+	transform: translateX(24px);
 }
 
 @media (pointer: fine) {
@@ -709,8 +743,17 @@ html.gd-doctors-info-open {
 @media (prefers-reduced-motion: reduce) {
 	.gd-doctors__runway,
 	.gd-doctors__stage::before,
-	.gd-doctors__filter {
+	.gd-doctors__filter,
+	.gd-doctors__cast,
+	.gd-doctors__figure {
 		transition: none;
+		animation: none;
+	}
+
+	.gd-doctors__figure.is-shown,
+	.gd-doctors__figure.is-entering {
+		opacity: 1;
+		transform: none;
 	}
 }
 

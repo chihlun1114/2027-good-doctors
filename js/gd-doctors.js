@@ -69,6 +69,31 @@ function sortDoctors(list) {
 	return list.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
+function wait(ms) {
+	return new Promise((resolve) => {
+		window.setTimeout(resolve, ms);
+	});
+}
+
+function heroReady() {
+	const images = [...document.querySelectorAll(".gd-hero img")];
+	const decoded = images.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+	const loaded = document.readyState === "complete"
+		? Promise.resolve()
+		: new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+	return Promise.all([loaded, ...decoded]);
+}
+
+function afterHeroIdle(callback) {
+	heroReady().then(() => {
+		if (typeof window.requestIdleCallback === "function") {
+			window.requestIdleCallback(callback, { timeout: 1200 });
+			return;
+		}
+		window.setTimeout(callback, 200);
+	});
+}
+
 const STEP_SECONDS = 3.6;
 const EASE = 16;
 const MOTION = 0.4;
@@ -141,7 +166,111 @@ export function mountDoctors(root) {
 	let wheelAcc = 0;
 	let wheelLock = 0;
 	let swapTimer = 0;
+	let swapToken = 0;
+	let visibleGroup = activeGroup;
+	let selectedGroup = activeGroup;
+	let pendingGroup = "";
+	let hoverGroup = "";
+	let preloadStarted = false;
+	let preloadActive = 0;
+	const decodedImages = new Map();
+	const decodeWaiters = new Map();
+	const casts = new Map();
 	let metrics = { bodyH: 400, bodyW: 140, originX: 160, bottom: 18 };
+
+	function groupPeople(groupId) {
+		return sortDoctors(doctors.filter((doctor) => doctor.group === groupId));
+	}
+
+	function markDecoded(src) {
+		const waiters = decodeWaiters.get(src) || [];
+		decodeWaiters.delete(src);
+		waiters.forEach((resolve) => resolve());
+		assignDecodedSrc(src);
+	}
+
+	function whenDecoded(src) {
+		if (decodedImages.has(src)) {
+			return Promise.resolve();
+		}
+		return new Promise((resolve) => {
+			const waiters = decodeWaiters.get(src) || [];
+			waiters.push(resolve);
+			decodeWaiters.set(src, waiters);
+		});
+	}
+
+	async function whenPainted(src) {
+		await whenDecoded(src);
+		assignDecodedSrc(src);
+		const images = [...root.querySelectorAll('img[data-gd-full-src="' + src + '"]')];
+		await Promise.all(images.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
+	}
+
+	function assignDecodedSrc(src) {
+		root.querySelectorAll('img[data-gd-full-src="' + src + '"]').forEach((img) => {
+			if (img.getAttribute("src") !== src) {
+				img.src = src;
+			}
+		});
+	}
+
+	function frontDecoded(groupId) {
+		return groupPeople(groupId).slice(0, 3).every((doctor) => decodedImages.has(doctor.fullBodyImage));
+	}
+
+	function preloadOrder() {
+		const ids = [pendingGroup || activeGroup, hoverGroup, activeGroup, ...doctorGroups.map((group) => group.id)];
+		const seen = new Set();
+		const order = [];
+		ids.forEach((id) => {
+			if (!id || seen.has(id)) {
+				return;
+			}
+			seen.add(id);
+			groupPeople(id).forEach((doctor) => {
+				if (doctor.fullBodyImage && !order.includes(doctor.fullBodyImage)) {
+					order.push(doctor.fullBodyImage);
+				}
+			});
+		});
+		return order;
+	}
+
+	function pumpPreload() {
+		if (!preloadStarted) {
+			return;
+		}
+		while (preloadActive < 3) {
+			const src = preloadOrder().find((item) => !decodedImages.has(item) && !decodeWaiters.has("loading:" + item));
+			if (!src) {
+				return;
+			}
+			preloadActive += 1;
+			decodeWaiters.set("loading:" + src, []);
+			const image = new Image();
+			image.decoding = "async";
+			image.src = src;
+			const finish = () => {
+				decodedImages.set(src, image);
+				decodeWaiters.delete("loading:" + src);
+				preloadActive -= 1;
+				markDecoded(src);
+				pumpPreload();
+			};
+			const decoded = image.decode ? image.decode() : Promise.resolve();
+			decoded.then(finish).catch(finish);
+		}
+	}
+
+	function startPreload() {
+		if (preloadStarted) {
+			pumpPreload();
+			return;
+		}
+		preloadStarted = true;
+		pumpPreload();
+	}
 
 	function currentPeople() {
 		return sortDoctors(doctors.filter((doctor) => doctor.group === activeGroup));
@@ -180,7 +309,7 @@ export function mountDoctors(root) {
 			return;
 		}
 		filters.querySelectorAll("[data-gd-group]").forEach((button) => {
-			const on = button.dataset.gdGroup === activeGroup;
+			const on = button.dataset.gdGroup === selectedGroup;
 			button.classList.toggle("is-active", on);
 			button.setAttribute("aria-selected", on ? "true" : "false");
 			button.tabIndex = on ? 0 : -1;
@@ -299,7 +428,8 @@ export function mountDoctors(root) {
 		if (!runway) {
 			return;
 		}
-		const figures = runway.querySelectorAll("[data-gd-doctor-id]");
+		const cast = casts.get(visibleGroup);
+		const figures = cast ? cast.querySelectorAll("[data-gd-doctor-id]") : [];
 		if (!figures.length) {
 			return;
 		}
@@ -353,51 +483,178 @@ export function mountDoctors(root) {
 		syncInfo();
 	}
 
-	function renderRunway() {
-		if (!runway) {
+	function makePhoto(doctor, decorative) {
+		const photo = document.createElement("img");
+		photo.className = "gd-doctors__full";
+		photo.alt = decorative ? "" : doctor.name;
+		photo.draggable = false;
+		photo.decoding = "async";
+		photo.dataset.gdFullSrc = doctor.fullBodyImage;
+		if (decodedImages.has(doctor.fullBodyImage)) {
+			photo.src = doctor.fullBodyImage;
+		}
+		return photo;
+	}
+
+	function buildCasts() {
+		if (!runway || casts.size) {
 			return;
 		}
 		runway.replaceChildren();
-		runway.classList.toggle("is-empty", people.length === 0);
-		if (!people.length) {
-			const empty = document.createElement("p");
-			empty.className = "gd-doctors__empty";
-			empty.textContent = "此組別尚未放入本次測試素材";
-			runway.append(empty);
+		doctorGroups.forEach((group) => {
+			const cast = document.createElement("div");
+			cast.className = "gd-doctors__cast";
+			cast.dataset.gdCast = group.id;
+			groupPeople(group.id).forEach((doctor, index) => {
+				const figure = document.createElement("button");
+				figure.type = "button";
+				figure.className = "gd-doctors__person";
+				figure.dataset.gdDoctorId = doctor.id;
+				figure.dataset.gdIndex = String(index);
+				figure.setAttribute("aria-label", doctor.name);
+				if (typeof doctor.footInset === "number") {
+					figure.style.setProperty("--gd-foot", doctor.footInset + "%");
+				}
+
+				const body = document.createElement("span");
+				body.className = "gd-doctors__figure";
+
+				const shadow = document.createElement("span");
+				shadow.className = "gd-doctors__shadow";
+				shadow.setAttribute("aria-hidden", "true");
+
+				const photo = makePhoto(doctor, false);
+				const reflect = document.createElement("span");
+				reflect.className = "gd-doctors__reflect";
+				reflect.setAttribute("aria-hidden", "true");
+				reflect.append(makePhoto(doctor, true));
+
+				body.append(reflect, shadow, photo);
+				figure.append(body);
+				cast.append(figure);
+			});
+			runway.append(cast);
+			casts.set(group.id, cast);
+		});
+	}
+
+	function resetFigures(groupId) {
+		const cast = casts.get(groupId);
+		if (!cast) {
 			return;
 		}
-
-		people.forEach((doctor, index) => {
-			const figure = document.createElement("button");
-			figure.type = "button";
-			figure.className = "gd-doctors__person";
-			figure.dataset.gdDoctorId = doctor.id;
-			figure.dataset.gdIndex = String(index);
-			figure.setAttribute("aria-label", doctor.name);
-			if (typeof doctor.footInset === "number") {
-				figure.style.setProperty("--gd-foot", doctor.footInset + "%");
-			}
-
-			const shadow = document.createElement("span");
-			shadow.className = "gd-doctors__shadow";
-			shadow.setAttribute("aria-hidden", "true");
-
-			const photo = document.createElement("img");
-			photo.className = "gd-doctors__full";
-			photo.src = doctor.fullBodyImage;
-			photo.alt = doctor.name;
-			photo.draggable = false;
-
-			const reflect = document.createElement("span");
-			reflect.className = "gd-doctors__reflect";
-			reflect.setAttribute("aria-hidden", "true");
-			const reflectPhoto = photo.cloneNode(true);
-			reflectPhoto.alt = "";
-			reflect.append(reflectPhoto);
-
-			figure.append(reflect, shadow, photo);
-			runway.append(figure);
+		cast.querySelectorAll(".gd-doctors__figure").forEach((figure) => {
+			window.clearTimeout(figure.gdEnterTimer);
+			figure.gdEnterTimer = 0;
+			figure.getAnimations().forEach((animation) => animation.cancel());
+			figure.classList.remove("is-entering", "is-shown");
+			figure.style.willChange = "";
+			figure.style.opacity = "";
+			figure.style.transform = "";
 		});
+	}
+
+	function cancelEntrances() {
+		casts.forEach((cast, groupId) => {
+			cast.querySelectorAll(".gd-doctors__figure").forEach((figure) => {
+				window.clearTimeout(figure.gdEnterTimer);
+				figure.gdEnterTimer = 0;
+				figure.style.willChange = "";
+				if (groupId !== visibleGroup) {
+					figure.classList.remove("is-entering", "is-shown");
+					figure.style.opacity = "";
+					figure.style.transform = "";
+				}
+			});
+		});
+	}
+
+	function showFigure(figure) {
+		figure.classList.remove("is-entering");
+		figure.classList.add("is-shown");
+		figure.style.willChange = "";
+	}
+
+	function easeOut(progress) {
+		const x1 = 0.2;
+		const y1 = 0.7;
+		const x2 = 0.2;
+		const y2 = 1;
+		let guess = progress;
+		for (let i = 0; i < 6; i += 1) {
+			const x = 3 * (1 - guess) * (1 - guess) * guess * x1 + 3 * (1 - guess) * guess * guess * x2 + guess * guess * guess;
+			const dx = 3 * (1 - guess) * (1 - guess) * x1 + 6 * (1 - guess) * guess * (x2 - x1) + 3 * guess * guess * (1 - x2);
+			if (Math.abs(dx) < 0.0001) {
+				break;
+			}
+			guess = Math.min(1, Math.max(0, guess - (x - progress) / dx));
+		}
+		return 3 * (1 - guess) * (1 - guess) * guess * y1 + 3 * (1 - guess) * guess * guess * y2 + guess * guess * guess;
+	}
+
+	function enterFigure(figure, token) {
+		if (reducedMotion) {
+			showFigure(figure);
+			return;
+		}
+		window.clearTimeout(figure.gdEnterTimer);
+		figure.style.willChange = "opacity, transform";
+		figure.classList.add("is-entering");
+		const started = performance.now();
+		const tick = () => {
+			if (token !== swapToken) {
+				return;
+			}
+			const raw = Math.min(1, (performance.now() - started) / 450);
+			const eased = easeOut(raw);
+			figure.style.opacity = eased.toFixed(3);
+			figure.style.transform = "translateX(" + (24 * (1 - eased)).toFixed(2) + "px)";
+			if (raw < 1) {
+				figure.gdEnterTimer = window.setTimeout(tick, 16);
+				return;
+			}
+			figure.gdEnterTimer = 0;
+			figure.style.opacity = "";
+			figure.style.transform = "";
+			showFigure(figure);
+		};
+		tick();
+	}
+
+	async function playEntrance(token) {
+		const list = people;
+		resetFigures(visibleGroup);
+		let previousStart = 0;
+		for (let index = 0; index < list.length; index += 1) {
+			await whenPainted(list[index].fullBodyImage);
+			if (token !== swapToken) {
+				return;
+			}
+			if (index > 0) {
+				const remain = 80 - (performance.now() - previousStart);
+				if (remain > 0) {
+					await wait(remain);
+				}
+			}
+			if (token !== swapToken) {
+				return;
+			}
+			const cast = casts.get(visibleGroup);
+			const figure = cast && cast.querySelector('[data-gd-index="' + index + '"] .gd-doctors__figure');
+			if (figure) {
+				enterFigure(figure, token);
+			}
+			previousStart = performance.now();
+		}
+	}
+
+	function renderRunway() {
+		buildCasts();
+		casts.forEach((cast, groupId) => {
+			cast.classList.toggle("is-active", groupId === visibleGroup);
+			cast.classList.remove("is-leaving");
+		});
+		runway.classList.toggle("is-empty", people.length === 0);
 		measure();
 		renderPose();
 	}
@@ -472,6 +729,8 @@ export function mountDoctors(root) {
 
 	function rebuild() {
 		people = currentPeople();
+		visibleGroup = activeGroup;
+		selectedGroup = activeGroup;
 		pos = 0;
 		target = 0;
 		vel = 0;
@@ -491,28 +750,82 @@ export function mountDoctors(root) {
 		kick();
 	}
 
-	function switchStage(groupId) {
-		if (!groupId || groupId === activeGroup) {
-			return;
-		}
+	function revealStage(groupId, token) {
 		activeGroup = groupId;
+		selectedGroup = groupId;
+		visibleGroup = groupId;
+		pendingGroup = "";
+		people = currentPeople();
+		pos = 0;
+		target = 0;
+		vel = 0;
+		autoAccum = 0;
+		shownId = "";
+		locked = false;
+		playing = !reducedMotion && people.length > 1;
+		ignoreHover = false;
+		casts.forEach((cast, id) => {
+			cast.classList.toggle("is-active", id === groupId);
+			cast.classList.remove("is-leaving");
+		});
+		resetFigures(groupId);
 		paintStage();
-		const reveal = () => {
-			rebuild();
-			if (runway) {
-				window.requestAnimationFrame(() => runway.classList.remove("is-swap"));
-			}
-		};
-		if (!runway || reducedMotion) {
-			reveal();
+		paintPlayback();
+		paintSteps();
+		measure();
+		renderPose();
+		paintCount();
+		syncInfo();
+		playEntrance(token);
+		if (!needsFrame()) {
+			stopFrame();
+		}
+		kick();
+	}
+
+	async function switchStage(groupId) {
+		if (!groupId || groupId === selectedGroup) {
 			return;
 		}
-		runway.classList.add("is-swap");
-		window.clearTimeout(swapTimer);
-		swapTimer = window.setTimeout(reveal, 230);
+		const token = ++swapToken;
+		cancelEntrances();
+		selectedGroup = groupId;
+		pendingGroup = groupId;
+		paintFilters();
+		startPreload();
+		const deadline = performance.now() + 1200;
+		while (!frontDecoded(groupId) && performance.now() < deadline) {
+			if (token !== swapToken) {
+				return;
+			}
+			await wait(40);
+		}
+		if (token !== swapToken) {
+			return;
+		}
+		const current = casts.get(visibleGroup);
+		if (current && !reducedMotion) {
+			current.classList.remove("is-active");
+			current.classList.add("is-leaving");
+			await wait(250);
+		}
+		if (token !== swapToken) {
+			return;
+		}
+		revealStage(groupId, token);
 	}
 
 	if (filters) {
+		const preferGroup = (event) => {
+			const button = event.target.closest("[data-gd-group]");
+			if (!button || !filters.contains(button)) {
+				return;
+			}
+			hoverGroup = button.dataset.gdGroup;
+			pumpPreload();
+		};
+		filters.addEventListener("pointerover", preferGroup);
+		filters.addEventListener("pointerdown", preferGroup);
 		filters.addEventListener("click", (event) => {
 			const button = event.target.closest("[data-gd-group]");
 			if (!button || !filters.contains(button)) {
@@ -842,4 +1155,7 @@ export function mountDoctors(root) {
 	});
 
 	rebuild();
+	swapToken += 1;
+	playEntrance(swapToken);
+	afterHeroIdle(startPreload);
 }
