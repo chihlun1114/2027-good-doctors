@@ -152,12 +152,6 @@
 	flex-direction: column;
 }
 
-.gd-podcast__side-label {
-	margin: 0 0 8px;
-	font-size: 14px;
-	text-align: right;
-}
-
 .gd-podcast__list {
 	flex: 1;
 	min-height: 0;

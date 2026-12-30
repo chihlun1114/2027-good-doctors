@@ -1,19 +1,26 @@
 import { mountHero } from "./gd-hero.js";
-import { mountBelief, mountClouds, mountGlass } from "./gd-belief.js";
-import { mountStats } from "./gd-stats.js";
-import { mountDoctors } from "./gd-doctors.js";
-import { mountPodcast } from "./gd-podcast.js";
-import { mountForum } from "./gd-event.js";
 
 /**
  * 首頁骨架啟動。
+ * Hero 先啟動，其餘區塊再載入，避免主視覺被後面的模組拖住。
  * 評選三幕的橫向鎖定使用 GSAP ScrollTrigger。醫師伸展台的隊列前進寫在 gd-doctors.js。
  */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 mountHero(document.querySelector(".gd-hero"));
-mountBelief(document.querySelector("[data-gd-belief]"));
-mountStats(document.querySelector(".gd-stats"));
-mountClouds(document.querySelector(".gd-archive"), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-mountDoctors(document.querySelector("[data-gd-doctors]"));
-mountGlass(document.querySelector("[data-gd-doctors]"));
-mountPodcast(document.querySelector("[data-gd-podcast]"));
-mountForum(document.querySelector("[data-gd-forum]"), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+Promise.all([
+	import("./gd-belief.js"),
+	import("./gd-stats.js"),
+	import("./gd-doctors.js"),
+	import("./gd-podcast.js"),
+	import("./gd-event.js")
+]).then(([belief, stats, doctors, podcast, forum]) => {
+	belief.mountBelief(document.querySelector("[data-gd-belief]"));
+	stats.mountStats(document.querySelector(".gd-stats"));
+	belief.mountClouds(document.querySelector(".gd-archive"), reduceMotion);
+	doctors.mountDoctors(document.querySelector("[data-gd-doctors]"));
+	belief.mountGlass(document.querySelector("[data-gd-doctors]"));
+	podcast.mountPodcast(document.querySelector("[data-gd-podcast]"));
+	forum.mountForum(document.querySelector("[data-gd-forum]"), reduceMotion);
+});

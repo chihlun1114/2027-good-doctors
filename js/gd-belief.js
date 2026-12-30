@@ -683,6 +683,7 @@ function mountStackFade(root, panels) {
 		if (!active) {
 			return;
 		}
+		const mobile = window.matchMedia("(max-width: 767px)").matches;
 		for (let index = 0; index < panels.length - 1; index += 1) {
 			const top = panels[index + 1].getBoundingClientRect().top;
 			const progress = Math.min(Math.max(1 - top / window.innerHeight, 0), 1);
@@ -690,8 +691,9 @@ function mountStackFade(root, panels) {
 			if (!inner) {
 				continue;
 			}
-			const covered = window.matchMedia("(max-width: 767px)").matches && index === 1 && top <= headerHeight();
-			inner.style.opacity = covered ? "0" : String(Math.max(1 - progress * 1.15, 0));
+			const covered = mobile && top <= headerHeight();
+			const fade = mobile ? 1.85 : 1.15;
+			inner.style.opacity = covered ? "0" : String(Math.max(1 - progress * fade, 0));
 			inner.style.transform = "scale(" + (1 - 0.04 * progress) + ") translateY(" + (-18 * progress) + "px)";
 		}
 	}

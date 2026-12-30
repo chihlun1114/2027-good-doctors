@@ -7,6 +7,7 @@ const RIGHT_SRC = "images/hero/hero-title-right.svg";
 const LEFT_ASPECT = 342.47 / 167.87;
 const RIGHT_ASPECT = 221.19 / 88.93;
 const BANG_SPLIT = 0.9;
+const KICKER_SPLIT = 69 / 167.87;
 const MOBILE_SCALE = {
 	1: 1.07, 2: 0.89, 4: 1.11, 5: 0.92, 7: 0.95,
 	10: 0.93, 13: 0.86, 15: 1.06, 16: 0.93, 17: 0.98, 18: 0.86, 19: 1,
@@ -139,19 +140,39 @@ export function mountHero(root) {
 		return;
 	}
 
+	const layoutReady = Promise.all([
+		fetch("images/hero/doctors/layout.json").then((response) => response.json()),
+		fetch("images/hero/doctors/layout-mobile.json").then((response) => response.json())
+	]);
+
 	const stage = root.querySelector("[data-gd-hero]");
 	const cast = root.querySelector(".gd-hero__cast");
 	const left = root.querySelector(".gd-hero__title-left");
 	const right = root.querySelector(".gd-hero__title-right");
+	const title = root.querySelector(".gd-hero__title");
 	const marks = root.querySelector(".gd-hero__marks");
 	const line = root.querySelector("[data-gd-hero-line]");
 	const baton = root.querySelector("[data-gd-hero-baton]");
 	const copies = [...root.querySelectorAll("[data-gd-hero-copy]")];
-	if (!stage || !cast || !left || !right || !marks || !line || !baton) {
+	if (!stage || !cast || !left || !right || !title || !marks || !line || !baton) {
 		return;
 	}
 
+	const kicker = document.createElement("img");
+	kicker.className = "gd-hero__title-kicker";
+	kicker.src = LEFT_SRC;
+	kicker.alt = "";
+	kicker.setAttribute("aria-hidden", "true");
+	title.appendChild(kicker);
+	left.style.clipPath = "inset(" + (KICKER_SPLIT * 100) + "% 0 0 0)";
+	kicker.style.clipPath = "inset(0 0 " + ((1 - KICKER_SPLIT) * 100) + "% 0)";
+
 	const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	cast.querySelectorAll("img").forEach((img) => {
+		img.decoding = "async";
+		img.fetchPriority = "high";
+	});
+
 	const people = heroPeople.map((person) => {
 		const item = cast.querySelector('[data-gd-hero-file="' + person.file + '"]');
 		let figure = null;
@@ -175,15 +196,24 @@ export function mountHero(root) {
 	bang.setAttribute("aria-hidden", "true");
 	stage.appendChild(bang);
 
-	const glints = [LEFT_SRC, RIGHT_SRC].map((src, index) => {
+	const glints = [
+		{ src: LEFT_SRC, right: false, kicker: false },
+		{ src: LEFT_SRC, right: false, kicker: true },
+		{ src: RIGHT_SRC, right: true, kicker: false }
+	].map((item) => {
 		const layer = document.createElement("div");
 		layer.className = "gd-hero__glint";
 		layer.setAttribute("aria-hidden", "true");
 		const shine = document.createElement("i");
-		maskTitle(shine, src);
+		maskTitle(shine, item.src);
 		layer.appendChild(shine);
+		if (item.kicker) {
+			layer.style.clipPath = "inset(0 0 " + ((1 - KICKER_SPLIT) * 100) + "% 0)";
+		} else if (!item.right) {
+			layer.style.clipPath = "inset(" + (KICKER_SPLIT * 100) + "% 0 0 0)";
+		}
 		stage.appendChild(layer);
-		return { d: layer, i: shine, x: 0, right: index === 1 };
+		return { d: layer, i: shine, x: 0, right: item.right, kicker: item.kicker };
 	});
 
 	let mobile = null;
@@ -377,17 +407,32 @@ export function mountHero(root) {
 		}
 
 		place(left, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+		place(kicker, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
 		place(right, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
 		place(bang, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
 		place(glints[0].d, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
-		place(glints[1].d, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
+		place(glints[1].d, leftBox.x, leftBox.y, leftBox.w, leftBox.h);
+		place(glints[2].d, rightBox.x, rightBox.y, rightBox.w, rightBox.h);
 		glints[0].x = leftBox.x;
-		glints[1].x = rightBox.x;
+		glints[1].x = leftBox.x;
+		glints[2].x = rightBox.x;
 		right.style.clipPath = "inset(0 " + ((1 - BANG_SPLIT) * 100) + "% 0 0)";
 		bang.style.clipPath = "inset(0 0 0 " + (BANG_SPLIT * 100 - 2) + "%)";
 		bang.style.transformOrigin = "96% 62%";
 
 		const shift = mobile ? 500 - (jb.x + stem.x + stem.w) / 2 : 0;
+		let leftGatherMax = 0;
+		let rightGatherMax = 0;
+		let kickerShiftMax = 0;
+		if (!mobile) {
+			const gap = 32;
+			const total = leftBox.w + gap + rightBox.w;
+			const leftX = (W - total) / 2;
+			const rightX = leftX + leftBox.w + gap;
+			leftGatherMax = leftX - leftBox.x;
+			rightGatherMax = rightX - rightBox.x;
+			kickerShiftMax = (leftX + rightX + rightBox.w) / 2 - (leftX + leftBox.w / 2);
+		}
 		geo = {
 			W,
 			H,
@@ -400,7 +445,10 @@ export function mountHero(root) {
 			SX: stem.x + stem.w / 2,
 			SY: stem.y + stem.h / 2,
 			SH: stem.h,
-			dx: shift
+			dx: shift,
+			leftGatherMax,
+			rightGatherMax,
+			kickerShiftMax
 		};
 		marks.setAttribute("viewBox", "0 0 " + W + " " + H);
 		fitStage();
@@ -424,11 +472,15 @@ export function mountHero(root) {
 		const titleT = t - TITLE_DELAY;
 		const bangDone = 9.9 + 0.18;
 		const gather = mobile ? 0 : io(seg(titleT, bangDone + 0.15, 0.7));
-		const leftGather = gather * 344;
-		const rightGather = gather * -86;
+		const leftGather = gather * geo.leftGatherMax;
+		const rightGather = gather * geo.rightGatherMax;
+		const kickerShift = gather * geo.kickerShiftMax;
 		const leftIn = out(seg(titleT, 7.15, 0.6));
+		const leftRise = ((1 - leftIn) * 1.2) + "cqw";
 		left.style.opacity = String(leftIn);
-		left.style.transform = "translate(" + leftGather + "px, " + ((1 - leftIn) * 1.2) + "cqw)";
+		left.style.transform = "translate(" + leftGather + "px, " + leftRise + ")";
+		kicker.style.opacity = String(leftIn);
+		kicker.style.transform = "translate(" + (leftGather + kickerShift) + "px, " + leftRise + ")";
 
 		const grow = out(seg(titleT, 7.9, 0.45));
 		const run = io(seg(titleT, 8.1, 0.8));
@@ -468,7 +520,7 @@ export function mountHero(root) {
 		const sweep = mix(-0.15, 1.2, io(cl(phase / 1.6))) * geo.W;
 		const px = stage.clientWidth / geo.W;
 		glints.forEach((glint) => {
-			const gatherX = glint.right ? rightGather : leftGather;
+			const gatherX = glint.right ? rightGather : leftGather + (glint.kicker ? kickerShift : 0);
 			const ox = glint.x + gatherX + (glint.right ? shift : 0);
 			glint.d.style.opacity = String(silver);
 			glint.d.style.transform = "translate(" + gatherX + "px, 0) translateX(" + (glint.right ? (shift / geo.W) * 100 : 0) + "cqw)";
@@ -495,17 +547,7 @@ export function mountHero(root) {
 		}
 		render(time);
 	});
-	const decoded = Promise.all(people.map((person) => {
-		if (!person.el || !person.el.decode) {
-			return Promise.resolve();
-		}
-		return person.el.decode().catch(() => {});
-	}));
-	Promise.all([
-		fetch("images/hero/doctors/layout.json").then((response) => response.json()),
-		fetch("images/hero/doctors/layout-mobile.json").then((response) => response.json()),
-		decoded
-	]).then(([rows, mobileRows]) => {
+	layoutReady.then(([rows, mobileRows]) => {
 			doctorLayout = {};
 			mobileLayout = {};
 			rows.forEach((row) => {
