@@ -503,6 +503,10 @@ html.gd-doctors-info-open {
 	outline-offset: 4px;
 }
 
+.gd-doctors__hint {
+	display: none;
+}
+
 .gd-doctors .gd-doctors__full {
 	position: relative;
 	z-index: 1;
@@ -741,6 +745,33 @@ html.gd-doctors-info-open {
 		min-height: 68vh;
 		margin-top: 0;
 	}
+
+	.gd-doctors__hint {
+		display: none;
+		position: absolute;
+		left: 64%;
+		top: 51%;
+		z-index: 2;
+		width: 20px;
+		height: 32px;
+		pointer-events: none;
+		filter: drop-shadow(0.6px 0 0 #1c1c1c) drop-shadow(-0.6px 0 0 #1c1c1c) drop-shadow(0 0.6px 0 #1c1c1c) drop-shadow(0 -0.6px 0 #1c1c1c) drop-shadow(0 1px 2px rgba(28, 24, 48, 0.35));
+	}
+
+	.gd-doctors__hint img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.gd-doctors__person.is-front .gd-doctors__figure.is-shown ~ .gd-doctors__hint {
+		display: block;
+	}
+
+	.gd-doctors.is-info-open .gd-doctors__person.is-front .gd-doctors__hint,
+	.gd-doctors__runway.is-dragging .gd-doctors__person.is-front .gd-doctors__hint {
+		display: none;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -757,6 +788,10 @@ html.gd-doctors-info-open {
 	.gd-doctors__figure.is-entering {
 		opacity: 1;
 		transform: none;
+	}
+
+	.gd-doctors__person.is-front .gd-doctors__figure.is-shown ~ .gd-doctors__hint {
+		opacity: 1;
 	}
 }
 

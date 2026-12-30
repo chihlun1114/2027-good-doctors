@@ -497,6 +497,7 @@ export function mountDoctors(root) {
 			figure.style.pointerEvents = depth < 0 || opacity < 0.28 ? "none" : "auto";
 			const focused = index === frontIndex;
 			figure.classList.toggle("is-active", focused);
+			figure.classList.toggle("is-front", Math.abs(depth) < 0.18);
 			figure.setAttribute("aria-pressed", focused ? "true" : "false");
 		});
 		syncInfo();
@@ -549,7 +550,11 @@ export function mountDoctors(root) {
 				reflect.append(makePhoto(doctor, true));
 
 				body.append(reflect, shadow, photo);
-				figure.append(body);
+				const hint = document.createElement("span");
+				hint.className = "gd-doctors__hint";
+				hint.setAttribute("aria-hidden", "true");
+				hint.innerHTML = "<img src=\"images/Finger.svg\" alt=\"\">";
+				figure.append(body, hint);
 				cast.append(figure);
 			});
 			runway.append(cast);
