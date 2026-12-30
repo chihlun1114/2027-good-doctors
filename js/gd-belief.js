@@ -672,6 +672,7 @@ function clearPanelMotion(panels) {
 			inner.style.opacity = "";
 			inner.style.transform = "";
 		}
+		panel.style.background = "";
 	});
 }
 
@@ -684,6 +685,18 @@ function mountStackFade(root, panels) {
 			return;
 		}
 		const mobile = window.matchMedia("(max-width: 767px)").matches;
+		if (mobile) {
+			for (let index = 1; index < panels.length; index += 1) {
+				const top = panels[index].getBoundingClientRect().top;
+				const progress = Math.min(Math.max(1 - top / window.innerHeight, 0), 1);
+				const alpha = 0.52 + progress * 0.22;
+				panels[index].style.background = "rgba(236, 232, 242, " + alpha.toFixed(3) + ")";
+			}
+		} else {
+			for (let index = 1; index < panels.length; index += 1) {
+				panels[index].style.background = "";
+			}
+		}
 		for (let index = 0; index < panels.length - 1; index += 1) {
 			const top = panels[index + 1].getBoundingClientRect().top;
 			const progress = Math.min(Math.max(1 - top / window.innerHeight, 0), 1);
@@ -692,7 +705,7 @@ function mountStackFade(root, panels) {
 				continue;
 			}
 			const covered = mobile && top <= headerHeight();
-			const fade = mobile ? 1.85 : 1.15;
+			const fade = mobile ? 1.55 : 1.15;
 			inner.style.opacity = covered ? "0" : String(Math.max(1 - progress * fade, 0));
 			inner.style.transform = "scale(" + (1 - 0.04 * progress) + ") translateY(" + (-18 * progress) + "px)";
 		}
