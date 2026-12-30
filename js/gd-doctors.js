@@ -930,10 +930,14 @@ export function mountDoctors(root) {
 				return;
 			}
 			const bounds = stage.getBoundingClientRect();
+			const runwayBounds = runway.getBoundingClientRect();
+			const overPerson = event.target.closest("[data-gd-doctor-id]");
+			const towardPrevious = event.clientX - runwayBounds.left < metrics.originX;
 			cursor.style.transform = "translate(" + (event.clientX - bounds.left) + "px, " + (event.clientY - bounds.top) + "px)";
-			cursor.classList.add("is-on", "is-drag");
-			cursor.classList.remove("is-pill");
-			cursor.textContent = "";
+			cursor.classList.add("is-on");
+			cursor.classList.toggle("is-pill", Boolean(overPerson) && !(gesture && gesture.drag));
+			cursor.classList.toggle("is-drag", Boolean(gesture && gesture.drag));
+			cursor.textContent = gesture && gesture.drag ? "" : (overPerson ? "GO" : (towardPrevious ? "←" : "→"));
 		}
 
 		runway.addEventListener("pointerdown", (event) => {
