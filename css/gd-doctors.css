@@ -83,6 +83,9 @@ html.gd-doctors-info-open {
 	display: block;
 	width: 100%;
 	height: auto;
+	aspect-ratio: 2657 / 2000;
+	object-fit: cover;
+	background: #6d675f;
 }
 
 .gd-doctors .gd-doctors__tagline {

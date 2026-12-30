@@ -13,7 +13,10 @@ function image(root, field, src, alt) {
 		return;
 	}
 	if (src) {
-		node.src = src;
+		node.decoding = "async";
+		if (node.getAttribute("src") !== src) {
+			node.src = src;
+		}
 		node.alt = alt || "";
 		node.hidden = false;
 	} else {
@@ -233,8 +236,24 @@ export function mountDoctors(root) {
 					order.push(doctor.fullBodyImage);
 				}
 			});
+			groupPeople(id).forEach((doctor) => {
+				if (doctor.profileImage && !order.includes(doctor.profileImage)) {
+					order.push(doctor.profileImage);
+				}
+			});
 		});
 		return order;
+	}
+
+	function warmProfiles(groupId) {
+		groupPeople(groupId || activeGroup).forEach((doctor) => {
+			if (!doctor.profileImage) {
+				return;
+			}
+			const image = new Image();
+			image.decoding = "async";
+			image.src = doctor.profileImage;
+		});
 	}
 
 	function pumpPreload() {
@@ -776,6 +795,7 @@ export function mountDoctors(root) {
 		renderPose();
 		paintCount();
 		syncInfo();
+		warmProfiles(groupId);
 		playEntrance(token);
 		if (!needsFrame()) {
 			stopFrame();
@@ -922,15 +942,20 @@ export function mountDoctors(root) {
 	}
 
 	function revealDoctor(index) {
-		focusIndex(index);
 		const doctor = people[mod(index, people.length)];
-		if (doctor) {
-			shownId = doctor.id;
-			renderInfo(root, doctor);
-			paintCount();
-		}
 		if (isMobileInfo()) {
 			openInfo();
+		}
+		focusIndex(index);
+		if (doctor) {
+			shownId = doctor.id;
+			if (doctor.profileImage) {
+				const warm = new Image();
+				warm.decoding = "async";
+				warm.src = doctor.profileImage;
+			}
+			renderInfo(root, doctor);
+			paintCount();
 		}
 	}
 
@@ -1157,5 +1182,6 @@ export function mountDoctors(root) {
 	rebuild();
 	swapToken += 1;
 	playEntrance(swapToken);
+	warmProfiles(activeGroup);
 	afterHeroIdle(startPreload);
 }
