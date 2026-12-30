@@ -27,6 +27,6 @@ document.getElementById("facebookShare").onclick = function () {
 	FB.ui({
 		display: "popup",
 		method: "share",
-		href: "網址"
+		href: "https://web.commonhealth.com.tw/thegooddoctors2027/index.html"
 	}, function (response) {});
 };
