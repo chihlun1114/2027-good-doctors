@@ -97,7 +97,6 @@ function afterHeroIdle(callback) {
 	});
 }
 
-const STEP_SECONDS = 3.6;
 const EASE = 16;
 const MOTION = 0.4;
 const PATH_SCALE = [1, 0.667, 0.473, 0.385, 0.35, 0.333, 0.325];
@@ -140,12 +139,9 @@ export function mountDoctors(root) {
 
 	const filters = root.querySelector("[data-gd-doctor-filters]");
 	const runway = root.querySelector("[data-gd-doctor-runway]");
-	const playback = root.querySelector("[data-gd-doctor-playback]");
 	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const featured = sortDoctors(doctors)[0];
 	let activeGroup = featured ? featured.group : doctorGroups[0].id;
-	const prevButton = root.querySelector("[data-gd-doctor-prev]");
-	const nextButton = root.querySelector("[data-gd-doctor-next]");
 	const countNode = root.querySelector("[data-gd-doctor-count]");
 	const eyebrow = root.querySelector("[data-gd-doctor-eyebrow]");
 	const cursor = root.querySelector("[data-gd-doctor-cursor]");
@@ -155,17 +151,11 @@ export function mountDoctors(root) {
 	let target = 0;
 	let vel = 0;
 	let shownId = "";
-	let playing = !reducedMotion;
-	let locked = false;
-	let hovering = false;
-	let ignoreHover = false;
 	let dragging = false;
-	let inView = false;
 	let gesture = null;
 	let suppressClick = false;
 	let raf = 0;
 	let lastTime = 0;
-	let autoAccum = 0;
 	let wheelAcc = 0;
 	let wheelLock = 0;
 	let swapTimer = 0;
@@ -295,16 +285,12 @@ export function mountDoctors(root) {
 		return sortDoctors(doctors.filter((doctor) => doctor.group === activeGroup));
 	}
 
-	function canAdvance() {
-		return playing && !locked && !dragging && !document.hidden && inView && people.length > 1 && !(hovering && !ignoreHover);
-	}
-
 	function moving() {
 		return Math.abs(target - pos) > 0.0001 || Math.abs(vel) > 0.001 || dragging;
 	}
 
 	function needsFrame() {
-		return people.length > 1 && (canAdvance() || moving());
+		return people.length > 1 && moving();
 	}
 
 	function kick() {
@@ -344,26 +330,6 @@ export function mountDoctors(root) {
 			eyebrow.textContent = group.label;
 		}
 		paintFilters();
-	}
-
-	function paintPlayback() {
-		if (!playback) {
-			return;
-		}
-		const running = playing && !locked;
-		playback.textContent = running ? "暫停" : "繼續播放";
-		playback.setAttribute("aria-pressed", running ? "true" : "false");
-		playback.disabled = people.length < 2;
-	}
-
-	function paintSteps() {
-		const off = people.length < 2;
-		if (prevButton) {
-			prevButton.disabled = off;
-		}
-		if (nextButton) {
-			nextButton.disabled = off;
-		}
 	}
 
 	function paintCount() {
@@ -685,32 +651,10 @@ export function mountDoctors(root) {
 
 	function go(step) {
 		target += step;
-		autoAccum = 0;
 		if (reducedMotion) {
 			pos = target;
 			vel = 0;
 		}
-		kick();
-	}
-
-	function focusIndex(index) {
-		if (!people.length) {
-			return;
-		}
-		const count = people.length;
-		let delta = mod(index - Math.round(target), count);
-		if (delta > count / 2) {
-			delta -= count;
-		}
-		target = Math.round(target) + delta;
-		locked = true;
-		playing = false;
-		autoAccum = 0;
-		if (reducedMotion) {
-			pos = target;
-			vel = 0;
-		}
-		paintPlayback();
 		kick();
 	}
 
@@ -735,13 +679,6 @@ export function mountDoctors(root) {
 	function frame(now) {
 		const delta = lastTime ? Math.min(1 / 30, (now - lastTime) / 1000) : 0;
 		lastTime = now;
-		if (canAdvance()) {
-			autoAccum += delta;
-			if (autoAccum >= STEP_SECONDS) {
-				autoAccum = 0;
-				target += 1;
-			}
-		}
 		easeToward(delta);
 		renderPose();
 		if (needsFrame()) {
@@ -758,15 +695,9 @@ export function mountDoctors(root) {
 		pos = 0;
 		target = 0;
 		vel = 0;
-		autoAccum = 0;
 		shownId = "";
-		locked = false;
-		playing = !reducedMotion && people.length > 1;
-		ignoreHover = false;
 		renderRunway();
 		paintStage();
-		paintPlayback();
-		paintSteps();
 		paintCount();
 		if (!needsFrame()) {
 			stopFrame();
@@ -783,19 +714,13 @@ export function mountDoctors(root) {
 		pos = 0;
 		target = 0;
 		vel = 0;
-		autoAccum = 0;
 		shownId = "";
-		locked = false;
-		playing = !reducedMotion && people.length > 1;
-		ignoreHover = false;
 		casts.forEach((cast, id) => {
 			cast.classList.toggle("is-active", id === groupId);
 			cast.classList.remove("is-leaving");
 		});
 		resetFigures(groupId);
 		paintStage();
-		paintPlayback();
-		paintSteps();
 		measure();
 		renderPose();
 		paintCount();
@@ -880,40 +805,6 @@ export function mountDoctors(root) {
 		});
 	}
 
-	if (playback) {
-		playback.addEventListener("click", () => {
-			if (people.length < 2) {
-				return;
-			}
-			if (playing && !locked) {
-				playing = false;
-			} else {
-				playing = true;
-				locked = false;
-				ignoreHover = hovering;
-			}
-			autoAccum = 0;
-			paintPlayback();
-			kick();
-		});
-	}
-
-	if (prevButton) {
-		prevButton.addEventListener("click", () => {
-			if (people.length > 1) {
-				go(-1);
-			}
-		});
-	}
-
-	if (nextButton) {
-		nextButton.addEventListener("click", () => {
-			if (people.length > 1) {
-				go(1);
-			}
-		});
-	}
-
 	const mobileInfo = window.matchMedia("(max-width: 1023px)");
 	const infoPanel = root.querySelector(".gd-doctors__info");
 	let infoOpen = false;
@@ -947,20 +838,12 @@ export function mountDoctors(root) {
 	}
 
 	function revealDoctor(index) {
-		const doctor = people[mod(index, people.length)];
+		const front = mod(Math.round(target), people.length);
+		if (mod(index, people.length) !== front) {
+			return;
+		}
 		if (isMobileInfo()) {
 			openInfo();
-		}
-		focusIndex(index);
-		if (doctor) {
-			shownId = doctor.id;
-			if (doctor.profileImage) {
-				const warm = new Image();
-				warm.decoding = "async";
-				warm.src = doctor.profileImage;
-			}
-			renderInfo(root, doctor);
-			paintCount();
 		}
 	}
 
@@ -999,33 +882,17 @@ export function mountDoctors(root) {
 		const button = event.target.closest("[data-gd-doctor-id]");
 		if (button && root.contains(button)) {
 			revealDoctor(Number(button.dataset.gdIndex));
-			return;
-		}
-		if (runway && event.target === runway && people.length > 1) {
-			const towardPrevious = event.clientX - runway.getBoundingClientRect().left < metrics.originX;
-			go(towardPrevious ? -1 : 1);
 		}
 	});
 
 	if (runway) {
-		runway.addEventListener("pointerenter", (event) => {
-			if (event.pointerType === "touch") {
-				return;
-			}
-			hovering = true;
-			ignoreHover = false;
-		});
-
 		runway.addEventListener("pointerleave", (event) => {
 			if (event.pointerType === "touch") {
 				return;
 			}
-			hovering = false;
-			ignoreHover = false;
 			if (!dragging && cursor) {
 				cursor.classList.remove("is-on", "is-pill", "is-drag");
 			}
-			kick();
 		});
 
 		function placeCursor(event) {
@@ -1033,14 +900,10 @@ export function mountDoctors(root) {
 				return;
 			}
 			const bounds = stage.getBoundingClientRect();
-			const runwayBounds = runway.getBoundingClientRect();
-			const overPerson = event.target.closest("[data-gd-doctor-id]");
-			const towardPrevious = event.clientX - runwayBounds.left < metrics.originX;
 			cursor.style.transform = "translate(" + (event.clientX - bounds.left) + "px, " + (event.clientY - bounds.top) + "px)";
-			cursor.classList.add("is-on");
-			cursor.classList.toggle("is-pill", Boolean(overPerson) && !(gesture && gesture.drag));
-			cursor.classList.toggle("is-drag", Boolean(gesture && gesture.drag));
-			cursor.textContent = gesture && gesture.drag ? "" : (overPerson ? "GO" : (towardPrevious ? "←" : "→"));
+			cursor.classList.add("is-on", "is-drag");
+			cursor.classList.remove("is-pill");
+			cursor.textContent = "";
 		}
 
 		runway.addEventListener("pointerdown", (event) => {
@@ -1115,7 +978,6 @@ export function mountDoctors(root) {
 			suppressClick = true;
 			const span = Math.max(120, metrics.bodyH * 0.5);
 			target = Math.round(target - ended.velocity * 160 / span);
-			autoAccum = 0;
 			if (reducedMotion) {
 				pos = target;
 				vel = 0;
@@ -1125,19 +987,6 @@ export function mountDoctors(root) {
 
 		runway.addEventListener("pointerup", endGesture);
 		runway.addEventListener("pointercancel", endGesture);
-
-		runway.addEventListener("keydown", (event) => {
-			if (people.length < 2) {
-				return;
-			}
-			if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-				event.preventDefault();
-				go(1);
-			} else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-				event.preventDefault();
-				go(-1);
-			}
-		});
 
 		runway.addEventListener("wheel", (event) => {
 			if (people.length < 2 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
@@ -1156,28 +1005,6 @@ export function mountDoctors(root) {
 			}
 		}, { passive: false });
 	}
-
-	const view = new IntersectionObserver((entries) => {
-		inView = entries.some((entry) => entry.isIntersecting);
-		if (inView) {
-			kick();
-		} else if (!moving()) {
-			stopFrame();
-		}
-	}, { threshold: 0.35 });
-	if (runway) {
-		view.observe(runway);
-	}
-
-	document.addEventListener("visibilitychange", () => {
-		if (document.hidden) {
-			if (!moving()) {
-				stopFrame();
-			}
-			return;
-		}
-		kick();
-	});
 
 	window.addEventListener("resize", () => {
 		measure();
