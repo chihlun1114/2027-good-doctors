@@ -142,6 +142,8 @@ export function mountDoctors(root) {
 	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const featured = sortDoctors(doctors)[0];
 	let activeGroup = featured ? featured.group : doctorGroups[0].id;
+	const prevButton = root.querySelector("[data-gd-doctor-prev]");
+	const nextButton = root.querySelector("[data-gd-doctor-next]");
 	const countNode = root.querySelector("[data-gd-doctor-count]");
 	const eyebrow = root.querySelector("[data-gd-doctor-eyebrow]");
 	const cursor = root.querySelector("[data-gd-doctor-cursor]");
@@ -330,6 +332,16 @@ export function mountDoctors(root) {
 			eyebrow.textContent = group.label;
 		}
 		paintFilters();
+	}
+
+	function paintSteps() {
+		const off = people.length < 2;
+		if (prevButton) {
+			prevButton.disabled = off;
+		}
+		if (nextButton) {
+			nextButton.disabled = off;
+		}
 	}
 
 	function paintCount() {
@@ -698,6 +710,7 @@ export function mountDoctors(root) {
 		shownId = "";
 		renderRunway();
 		paintStage();
+		paintSteps();
 		paintCount();
 		if (!needsFrame()) {
 			stopFrame();
@@ -721,6 +734,7 @@ export function mountDoctors(root) {
 		});
 		resetFigures(groupId);
 		paintStage();
+		paintSteps();
 		measure();
 		renderPose();
 		paintCount();
@@ -802,6 +816,22 @@ export function mountDoctors(root) {
 			event.stopPropagation();
 			tabs[next].focus();
 			switchStage(tabs[next].dataset.gdGroup);
+		});
+	}
+
+	if (prevButton) {
+		prevButton.addEventListener("click", () => {
+			if (people.length > 1) {
+				go(-1);
+			}
+		});
+	}
+
+	if (nextButton) {
+		nextButton.addEventListener("click", () => {
+			if (people.length > 1) {
+				go(1);
+			}
 		});
 	}
 

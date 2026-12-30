@@ -388,7 +388,12 @@ html.gd-doctors-info-open {
 }
 
 .gd-doctors__controls {
-	display: none;
+	position: absolute;
+	z-index: 6;
+	left: 16px;
+	bottom: 16px;
+	display: flex;
+	gap: 8px;
 }
 
 .gd-doctors__step {
