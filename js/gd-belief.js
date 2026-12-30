@@ -579,14 +579,28 @@ function mountChain(root, reduce) {
 		return;
 	}
 	chain.classList.add("is-pre");
+	let played = false;
 	function play() {
 		chain.classList.remove("is-play");
 		void chain.offsetWidth;
 		chain.classList.add("is-play");
 	}
+	function lockFlow() {
+		chain.classList.remove("is-pre");
+		chain.classList.add("is-play", "is-played");
+	}
+	chain.addEventListener("animationend", (event) => {
+		if (played && event.target.matches(".gd-belief__node:last-child .gd-belief__step")) {
+			lockFlow();
+		}
+	});
 	new IntersectionObserver((entries) => {
 		entries.forEach((entry) => {
+			if (played) {
+				return;
+			}
 			if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+				played = true;
 				chain.classList.remove("is-pre");
 				play();
 			} else if (!entry.isIntersecting) {
@@ -689,7 +703,7 @@ function mountStackFade(root, panels) {
 			for (let index = 1; index < panels.length; index += 1) {
 				const top = panels[index].getBoundingClientRect().top;
 				const progress = Math.min(Math.max(1 - top / window.innerHeight, 0), 1);
-				const alpha = 0.52 + progress * 0.22;
+				const alpha = index === 2 ? 0.64 + progress * 0.14 : 0.52 + progress * 0.22;
 				panels[index].style.background = "rgba(189, 178, 216, " + alpha.toFixed(3) + ")";
 			}
 		} else {

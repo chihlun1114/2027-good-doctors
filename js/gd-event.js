@@ -96,35 +96,102 @@ function renderPhoto(item, decorative) {
 	return card;
 }
 
-function renderInfo(decorative, reduce) {
+const CARD_T = 5600;
+const CARD_OUT = "cubic-bezier(.16,1,.3,1)";
+const CARD_INTO = "cubic-bezier(.7,0,.84,0)";
+const CARD_POP = "cubic-bezier(.3,1.35,.5,1)";
+const CARD_B_HTML =
+	'<div class="gd-card-art">' +
+	'<div class="gd-card-p" data-n="y" style="left:21.932%;top:5.781%;width:38.005%;height:10.578%"><i style="background-size:263.125% 945.349%;background-position:35.377% 6.465%"></i></div>' +
+	'<div class="gd-card-p" data-n="en" style="left:21.536%;top:16.359%;width:56.215%;height:7.626%"><i style="background-size:177.887% 1311.290%;background-position:49.186% 17.710%"></i></div>' +
+	'<div class="gd-card-p" data-n="nd" style="left:21.536%;top:24.846%;width:8.630%;height:25.461%"><i style="background-size:1158.716% 392.754%;background-position:23.570% 33.333%"></i></div>' +
+	'<div class="gd-card-p" data-n="hao" style="left:30.166%;top:24.846%;width:16.785%;height:25.461%"><i style="background-size:595.755% 392.754%;background-position:36.251% 33.333%"></i></div>' +
+	'<div class="gd-card-p" data-n="yi" style="left:46.952%;top:24.846%;width:15.519%;height:25.461%"><i style="background-size:644.388% 392.754%;background-position:55.576% 33.333%"></i></div>' +
+	'<div class="gd-card-p" data-n="sheng" style="left:62.470%;top:24.846%;width:16.073%;height:25.461%"><i style="background-size:622.167% 392.754%;background-position:74.434% 33.333%"></i></div>' +
+	'<div class="gd-card-p" data-n="rule" style="left:20.744%;top:52.522%;width:57.799%;height:2.214%"><i style="background-size:173.014% 4516.667%;background-position:49.156% 53.711%"></i></div>' +
+	'<div class="gd-card-p" data-n="jie" style="left:21.536%;top:57.196%;width:20.665%;height:36.531%"><i style="background-size:483.908% 273.737%;background-position:27.146% 90.116%"></i></div>' +
+	'<div class="gd-card-p" data-n="bang" style="left:42.201%;top:57.196%;width:26.049%;height:36.531%"><i style="background-size:383.891% 273.737%;background-position:57.066% 90.116%"></i></div>' +
+	'<div class="gd-card-p" data-n="ex" style="left:69.042%;top:57.196%;width:8.709%;height:36.531%"><i style="background-size:1148.182% 273.737%;background-position:75.629% 90.116%"></i></div>' +
+	"</div>";
+const CARD_A_HTML =
+	'<div class="gd-card-art">' +
+	'<div class="gd-card-p" data-n="l1" style="left:22.724%;top:8.856%;width:55.028%;height:15.129%"><i style="background-size:181.727% 660.976%;background-position:50.528% 10.435%"></i></div>' +
+	'<div class="gd-card-p" data-n="l2" style="left:47.268%;top:25.707%;width:7.522%;height:10.824%"><i style="background-size:1329.474% 923.864%;background-position:51.113% 28.828%"></i></div>' +
+	'<div class="gd-card-p" data-n="l3" style="left:19.161%;top:38.376%;width:61.758%;height:15.129%"><i style="background-size:161.923% 660.976%;background-position:50.104% 45.217%"></i></div>' +
+	'<div class="gd-card-p" data-n="l4" style="left:33.017%;top:57.688%;width:34.046%;height:25.830%"><i style="background-size:293.721% 387.143%;background-position:50.060% 77.778%"></i></div>' +
+	'<div class="gd-card-p" data-n="l5" style="left:31.433%;top:85.240%;width:37.213%;height:11.070%"><i style="background-size:268.723% 903.333%;background-position:50.063% 95.851%"></i></div>' +
+	"</div>" +
+	'<span class="gd-card-w gd-card-w1"></span>' +
+	'<span class="gd-card-w gd-card-w2"></span>';
+
+function cardY(value) {
+	return "translateY(" + value + "%)";
+}
+
+function animCard(el, frames, reduce) {
+	if (reduce || !el) {
+		return;
+	}
+	el.getAnimations().forEach((animation) => animation.cancel());
+	el.animate(
+		frames.map(([time, transform, easing]) => ({
+			offset: time / CARD_T,
+			transform: transform,
+			easing: easing || "linear"
+		})),
+		{ duration: CARD_T, iterations: Infinity }
+	);
+}
+
+function bindCardAnims(track, reduce) {
+	if (reduce) {
+		return;
+	}
+	const line = { y: 0, en: 1, nd: 2, hao: 2, yi: 2, sheng: 2, jie: 4, bang: 4, ex: 4 };
+	const nudge = { hao: 50, yi: 100, sheng: 150, bang: 80, ex: 220 };
+	track.querySelectorAll(".gd-card-b .gd-card-p").forEach((piece) => {
+		const name = piece.dataset.n;
+		const el = piece.firstElementChild;
+		if (name === "rule") {
+			animCard(el, [[0, "scaleX(0)"], [750, "scaleX(0)", CARD_OUT], [1400, "scaleX(1)"], [5000, "scaleX(1)", CARD_INTO], [5400, "scaleX(0)"], [CARD_T, "scaleX(0)"]], reduce);
+			return;
+		}
+		const row = line[name];
+		const start = 150 + row * 180 + (nudge[name] || 0);
+		animCard(el, [[0, cardY(105)], [start, cardY(105), CARD_OUT], [start + 750, cardY(0)], [4900 + row * 40, cardY(0), CARD_INTO], [5300 + row * 40, cardY(-105)], [CARD_T, cardY(-105)]], reduce);
+	});
+	const order = { l1: 900, l2: 1100, l3: 1300, l4: 1650, l5: 1950 };
+	track.querySelectorAll(".gd-card-a").forEach((card) => {
+		card.querySelectorAll(".gd-card-p").forEach((piece) => {
+			const time = order[piece.dataset.n];
+			animCard(piece.firstElementChild, [[0, cardY(0)], [450, cardY(0)], [451, cardY(110)], [time, cardY(110), CARD_POP], [time + 500, cardY(0)], [CARD_T, cardY(0)]], reduce);
+		});
+		const at = (y) => "translate(-50%," + y + "%)";
+		const mid = "cubic-bezier(.6,0,.3,1)";
+		animCard(card.querySelector(".gd-card-w1"), [[0, at(110), mid], [450, at(-50)], [850, at(-50)], [851, at(110)], [CARD_T, at(110)]], reduce);
+		animCard(card.querySelector(".gd-card-w2"), [[0, at(110)], [350, at(110), mid], [800, at(-50), mid], [1150, at(-190)], [1151, at(110)], [CARD_T, at(110)]], reduce);
+	});
+}
+
+function renderInfo(decorative, reduce, kind) {
 	const card = document.createElement("article");
-	card.className = "gd-event__card gd-event__card--info";
+	card.className = "gd-event__card gd-event__card--info gd-card-txt gd-card-" + kind;
+	card.setAttribute("role", "img");
+	card.setAttribute("aria-label", kind === "b" ? "2027 THE GOOD DOCTORS 年度好醫生 接棒！" : "跨界互動論壇×好醫圈交流晚宴 3/6 Coming soon");
 	if (decorative) {
 		card.setAttribute("aria-hidden", "true");
-		card.classList.add("is-static");
-	} else if (reduce) {
-		card.classList.add("is-static");
-	} else {
-		card.setAttribute("data-gd-forum-info", "");
-		card.classList.add("is-armed");
 	}
-	card.innerHTML =
-		'<span class="gd-event__glow" aria-hidden="true"></span>' +
-		'<p class="gd-event__brand"><span>' + FORUM_DATE.year + "</span><span>THE GOOD DOCTORS</span><span>年度好醫生</span></p>" +
-		'<p class="gd-event__call">接棒！</p>' +
-		'<span class="gd-event__rule" aria-hidden="true"></span>' +
-		'<p class="gd-event__when"><span>活動日期</span><strong data-gd-forum-card-date>' + forumCardDate() + "</strong></p>" +
-		'<p class="gd-event__soon">Coming soon</p>';
+	card.innerHTML = kind === "b" ? CARD_B_HTML : CARD_A_HTML;
 	return card;
 }
 
-function renderCard(item, decorative, reduce) {
-	return item.type === "info" ? renderInfo(decorative, reduce) : renderPhoto(item, decorative);
+function renderCard(item, decorative, reduce, kind) {
+	return item.type === "info" ? renderInfo(decorative, reduce, kind) : renderPhoto(item, decorative);
 }
 
-function fillGroup(group, items, decorative, reduce) {
+function fillGroup(group, items, decorative, reduce, kind) {
 	items.forEach((item) => {
-		group.appendChild(renderCard(item, decorative, reduce));
+		group.appendChild(renderCard(item, decorative, reduce, kind));
 	});
 }
 
@@ -137,16 +204,14 @@ function markClone(clone) {
 		img.alt = "";
 	});
 	clone.querySelectorAll(".gd-event__card--info").forEach((card) => {
-		card.removeAttribute("data-gd-forum-info");
 		card.setAttribute("aria-hidden", "true");
-		card.classList.remove("is-armed", "is-play");
-		card.classList.add("is-static");
 	});
 }
 
 function buildRow(row, items, reduce) {
 	const track = row.querySelector(".gd-event__track");
 	const direction = row.getAttribute("data-gd-forum-row");
+	const kind = direction === "right" ? "a" : "b";
 	track.replaceChildren();
 	track.classList.remove("is-ready", "is-left", "is-right");
 	track.style.removeProperty("--gd-shift");
@@ -154,7 +219,7 @@ function buildRow(row, items, reduce) {
 
 	const group = document.createElement("div");
 	group.className = "gd-event__group";
-	fillGroup(group, items, false, reduce);
+	fillGroup(group, items, false, reduce, kind);
 	track.appendChild(group);
 
 	if (reduce) {
@@ -164,13 +229,14 @@ function buildRow(row, items, reduce) {
 	const minWidth = Math.max(row.clientWidth, window.innerWidth) + 120;
 	let guard = 0;
 	while (group.scrollWidth < minWidth && guard < 8) {
-		fillGroup(group, items, true, reduce);
+		fillGroup(group, items, true, reduce, kind);
 		guard += 1;
 	}
 
 	const clone = group.cloneNode(true);
 	markClone(clone);
 	track.appendChild(clone);
+	bindCardAnims(track, reduce);
 
 	const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
 	const shift = group.getBoundingClientRect().width + gap;
