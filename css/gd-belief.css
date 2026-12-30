@@ -650,11 +650,15 @@
 	.gd-belief__panel:nth-child(3).is-judges-open {
 		position: relative;
 		top: auto;
-		min-height: var(--act-h);
+		min-height: 0;
 		height: auto;
 		align-items: stretch;
 		justify-content: flex-start;
-		padding: 14vh 16px 28px;
+		padding: 14vh 16px 20px;
+	}
+
+	.gd-belief:has(.gd-belief__act3.is-judges-open) .act-dwell {
+		height: 0;
 	}
 
 	.gd-belief__panel.gd-belief__act3.is-judges-open .gd-belief__in,
