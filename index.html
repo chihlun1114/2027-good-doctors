@@ -507,9 +507,11 @@
 			</h1>
 			<div id="ch-button-toggle"><span></span></div>
 			<ul id="ch-nav-wrap">
-				<li><a href="#header">首頁</a></li>
-				<li><a href="#about">關於</a></li>
-				<!-- 新增 <li></li> -->
+				<li><a href="#about">關於好醫生</a></li>
+				<li><a href="#doctors">獲選名單</a></li>
+				<li><a href="#archive">歷屆典範</a></li>
+				<li><a href="#podcast">醫生真本事</a></li>
+				<li><a href="#event">跨界交流</a></li>
 				<li id="ch-social-group">
 					<div class="ch-social">
 						<a id="facebookShare" class="gtm-event">
@@ -661,11 +663,11 @@
 								<p class="gd-belief__role">評審委員<small>（依姓氏筆畫排列）</small></p>
 								<ul class="is-cols">
 									<li><b>李龍騰</b>前衛生署副署長</li>
+									<li><b>林啟禎</b>成大醫學院特聘教授</li>
 									<li><b>林倖妃</b>《康健》總編輯</li>
-									<li><b>林啟禎</b>成大醫學院教授</li>
-									<li><b>陳相國</b>醫師公會全聯會理事長</li>
-									<li><b>陳麗琴</b>護理師護士公會全聯會理事長</li>
-									<li><b>盛寶嘉</b>西華代理商業同業公會理事長</li>
+									<li><b>陳相國</b>中華民國醫師公會全國聯合會理事長</li>
+									<li><b>陳麗琴</b>中華民國護理師護士公會全國聯合會理事長</li>
+									<li><b>盛寶嘉</b>中華民國西藥代理商業同業公會理事長</li>
 									<li><b>劉越萍</b>衛福部醫事司司長</li>
 								</ul>
 							</div>
@@ -711,7 +713,7 @@
 		</section>
 
 		<!-- 04 獲選名單。四個舞台以景深隊伍呈現。 -->
-		<section class="gd-doctors" data-gd-doctors aria-labelledby="gd-doctors-title">
+		<section class="gd-doctors" id="doctors" data-gd-doctors aria-labelledby="gd-doctors-title">
 			<div class="gd-doctors__board">
 				<aside class="gd-doctors__info">
 					<button type="button" class="gd-doctors__close" data-gd-doctor-close aria-label="關閉">×</button>
@@ -725,7 +727,7 @@
 						<p class="gd-doctors__tagline" data-gd-field="tagline">偏鄉手外科的安心靠山</p>
 					</figure>
 					<p class="gd-doctors__recommender" data-gd-field="recommender">中華民國骨科醫學會推薦</p>
-					<p class="gd-doctors__recommendation" data-gd-field="recommendation">返鄉嘉義服務，陪伴雲嘉地區病人接受手外科與神經重建治療，並持續走入鄉村義診；帶領團隊建立遠端橈骨骨折照護計劃，讓專科照護在地延續。</p>
+					<p class="gd-doctors__recommendation" data-gd-field="recommendation">返鄉嘉義服務，陪伴雲嘉地區病人接受手外科與神經重建治療，並持續走入鄉村義診；帶領團隊建立臂叢神經損傷全人照護計畫，讓專科照護在地延續。</p>
 					<a class="gd-doctors__more" data-gd-field="more" hidden>閱讀更多</a>
 				</aside>
 				<div class="gd-doctors__stage">
@@ -752,7 +754,7 @@
 		</section>
 
 		<!-- 05 歷屆好醫師。中央主圖放大，結構對應 series-slider。 -->
-		<section class="gd-archive" aria-labelledby="gd-archive-title">
+		<section class="gd-archive" id="archive" aria-labelledby="gd-archive-title">
 			<div class="gd-archive__bg" aria-hidden="true">
 				<span class="gd-belief__blob is-a" data-gd-blob></span>
 				<span class="gd-belief__blob is-b" data-gd-blob></span>
@@ -772,7 +774,7 @@
 		</section>
 
 		<!-- 06 醫師真本事。EP01 接入 YouTube；其餘集數尚未上架。 -->
-		<section class="gd-podcast" data-gd-podcast aria-labelledby="gd-podcast-title">
+		<section class="gd-podcast" id="podcast" data-gd-podcast aria-labelledby="gd-podcast-title">
 			<div class="gd-podcast__inner">
 				<header class="gd-podcast__head">
 					<h2 id="gd-podcast-title">醫生真本事</h2>
@@ -797,8 +799,8 @@
 			</div>
 		</section>
 
-		<!-- 07 跨界互動論壇 × 好醫圈交流晚宴。TODO: 正式日期待確認，不得當成已核定資訊。展示日期由 js/gd-event.js 的 FORUM_DATE 產生，第一版暫用 3/7。照片位於 images/forum/forum-photo-01.webp 至 forum-photo-10.webp。資訊卡維持第一列第 3 張、第二列第 2 張。 -->
-		<section class="gd-event" data-gd-forum aria-labelledby="gd-event-title">
+		<!-- 07 跨界互動論壇 × 好醫圈交流晚宴。展示日期由 js/gd-event.js 的 FORUM_DATE 產生。照片位於 images/forum/forum-photo-01.webp 至 forum-photo-10.webp。資訊卡維持第一列第 3 張、第二列第 2 張。 -->
+		<section class="gd-event" id="event" data-gd-forum aria-labelledby="gd-event-title">
 			<div class="gd-event__bg" aria-hidden="true">
 				<span class="gd-belief__blob is-a" data-gd-blob></span>
 				<span class="gd-belief__blob is-b" data-gd-blob></span>
@@ -809,7 +811,7 @@
 			<div class="gd-event__copy">
 				<h2 id="gd-event-title" class="gd-event__title">跨界互動論壇×好醫圈交流晚宴</h2>
 				<p class="gd-event__lead">打破領域界線，匯聚臨床好醫生與各界先驅，以深度對話與行動，共築台灣下一個10年的健康長壽生態圈。</p>
-				<p class="gd-event__lead"><span data-gd-forum-date>2027年3月7日（日，暫定）</span>，康健誠摯邀請本屆年度好醫生、醫界領袖、政府代表與策略夥伴齊聚台北遠東香格里拉飯店，在表揚典範醫師之餘，共同討論台灣長壽發展的關鍵議題。這是一場致敬，也是一次面向未來的對話。</p>
+				<p class="gd-event__lead"><span data-gd-forum-date>2027年3月6日（六）</span>，康健誠摯邀請本屆年度好醫生、醫界領袖、政府代表與策略夥伴齊聚台北遠東香格里拉飯店，在表揚典範醫師之餘，共同討論台灣長壽發展的關鍵議題。這是一場致敬，也是一次面向未來的對話。</p>
 			</div>
 			<div class="gd-event__wall" data-gd-forum-wall tabindex="0" aria-label="論壇活動影像輪播，聚焦時暫停">
 				<div class="gd-event__row" data-gd-forum-row="left">

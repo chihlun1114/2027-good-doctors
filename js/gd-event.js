@@ -2,14 +2,12 @@
  * 跨界互動論壇 × 好醫圈交流晚宴。
  * 日期、照片與資訊卡都集中在本檔。更換素材只需改 FORUM_ROWS。
  *
- * TODO: 正式日期待確認，不得當成已核定資訊。
- * 正文原稿寫 2027年3月6日（六），示意圖資訊卡為 3/7。
- * 第一版展示暫用 3/7，正文與資訊卡都從 FORUM_DATE 產生。
+ * 正文與資訊卡日期都從 FORUM_DATE 產生。
  */
 export const FORUM_DATE = {
 	year: 2027,
 	month: 3,
-	day: 7
+	day: 6
 };
 
 const SPEED_PX = 20;
@@ -54,7 +52,7 @@ function forumWeekday() {
 }
 
 export function forumBodyDate() {
-	return FORUM_DATE.year + "年" + FORUM_DATE.month + "月" + FORUM_DATE.day + "日（" + forumWeekday() + "，暫定）";
+	return FORUM_DATE.year + "年" + FORUM_DATE.month + "月" + FORUM_DATE.day + "日（" + forumWeekday() + "）";
 }
 
 export function forumCardDate() {
@@ -115,7 +113,7 @@ function renderInfo(decorative, reduce) {
 		'<p class="gd-event__brand"><span>' + FORUM_DATE.year + "</span><span>THE GOOD DOCTORS</span><span>年度好醫生</span></p>" +
 		'<p class="gd-event__call">接棒！</p>' +
 		'<span class="gd-event__rule" aria-hidden="true"></span>' +
-		'<p class="gd-event__when"><span>活動日期</span><strong data-gd-forum-card-date>' + forumCardDate() + "</strong><em>（暫定）</em></p>" +
+		'<p class="gd-event__when"><span>活動日期</span><strong data-gd-forum-card-date>' + forumCardDate() + "</strong></p>" +
 		'<p class="gd-event__soon">Coming soon</p>';
 	return card;
 }
