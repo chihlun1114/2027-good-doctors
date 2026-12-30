@@ -10,16 +10,16 @@
 	--gd-line: rgba(35, 33, 58, 0.2);
 	--gd-num: rgba(82, 79, 133, 0.34);
 	--gd-chip: #ffffff;
-	--gd-b1: #9a8de0;
-	--gd-b2: #f4b3dc;
-	--gd-b3: #7fa2f4;
-	--gd-b4: #fbf7fd;
-	--gd-b5: #c08be8;
+	--gd-b1: #8C79D2;
+	--gd-b2: #DF86CC;
+	--gd-b3: #7290E4;
+	--gd-b4: #D6C8EE;
+	--gd-b5: #A766D9;
 	--gd-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
 	position: relative;
 	z-index: 1;
 	color: var(--gd-ink);
-	background: #d8d3dc;
+	background: #BDB2D8;
 	font-size: 15px;
 	line-height: 1.8;
 }
@@ -31,7 +31,7 @@
 	margin-bottom: calc(-100svh + var(--gd-header, 0px));
 	overflow: hidden;
 	z-index: 0;
-	background: #d8d3dc;
+	background: #BDB2D8;
 }
 
 .gd-belief__blob {
@@ -215,7 +215,7 @@
 	font-size: clamp(15px, 1.15vw, 17px);
 	line-height: 1.7;
 	max-width: 22em;
-	color: var(--gd-ink-soft);
+	color: #1F1A38;
 	text-align: center;
 }
 
@@ -478,7 +478,7 @@
 		min-height: var(--act-h);
 		padding: 64px 16px 28px;
 		align-items: flex-start;
-		background: rgba(236, 232, 242, 0.58);
+		background: rgba(189, 178, 216, 0.58);
 		-webkit-backdrop-filter: blur(14px);
 		backdrop-filter: blur(14px);
 	}

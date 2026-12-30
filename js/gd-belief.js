@@ -690,7 +690,7 @@ function mountStackFade(root, panels) {
 				const top = panels[index].getBoundingClientRect().top;
 				const progress = Math.min(Math.max(1 - top / window.innerHeight, 0), 1);
 				const alpha = 0.52 + progress * 0.22;
-				panels[index].style.background = "rgba(236, 232, 242, " + alpha.toFixed(3) + ")";
+				panels[index].style.background = "rgba(189, 178, 216, " + alpha.toFixed(3) + ")";
 			}
 		} else {
 			for (let index = 1; index < panels.length; index += 1) {
