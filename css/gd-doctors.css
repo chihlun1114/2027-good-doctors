@@ -622,15 +622,15 @@ html.gd-doctors-info-open {
 	}
 
 	.gd-doctors__controls {
-		left: 0;
-		right: 0;
+		left: 50%;
+		right: auto;
 		bottom: 16px;
-		width: auto;
-		padding: 0 28px;
+		width: 200px;
+		padding: 0;
 		justify-content: space-between;
 		align-items: center;
 		gap: 0;
-		transform: none;
+		transform: translateX(-50%);
 	}
 
 	.gd-doctors__step {
