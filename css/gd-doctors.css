@@ -622,10 +622,15 @@ html.gd-doctors-info-open {
 	}
 
 	.gd-doctors__controls {
-		left: 50%;
-		bottom: 18px;
-		gap: 18px;
-		transform: translateX(-50%);
+		left: 0;
+		right: 0;
+		bottom: 16px;
+		width: auto;
+		padding: 0 28px;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0;
+		transform: none;
 	}
 
 	.gd-doctors__step {
@@ -644,10 +649,12 @@ html.gd-doctors-info-open {
 	}
 
 	.gd-doctors__count {
-		right: 14px;
+		left: 50%;
+		right: auto;
 		bottom: 24px;
 		font-size: 28px;
 		letter-spacing: 0.04em;
+		transform: translateX(-50%);
 	}
 
 	.gd-doctors__count small {

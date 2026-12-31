@@ -836,7 +836,7 @@ export function mountDoctors(root) {
 		const front = mod(Math.round(target), people.length);
 		if (next !== front) {
 			focusIndex(next);
-			return;
+			renderPose();
 		}
 		if (isMobileInfo()) {
 			openInfo();
