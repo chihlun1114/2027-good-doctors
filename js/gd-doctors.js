@@ -1,71 +1,15 @@
 import { doctorGroups, doctors } from "./gd-doctors-data.js";
 
-function text(root, field, value) {
-	const node = root.querySelector(`[data-gd-field="${field}"]`);
-	if (node) {
-		node.textContent = value || "";
-	}
-}
-
-function image(root, field, src, alt) {
-	const node = root.querySelector(`[data-gd-field="${field}"]`);
-	if (!node) {
-		return;
-	}
-	if (src) {
-		node.decoding = "async";
-		if (node.getAttribute("src") !== src) {
-			node.src = src;
-		}
-		node.alt = alt || "";
-		node.hidden = false;
-	} else {
-		node.removeAttribute("src");
-		node.alt = "";
-		node.hidden = true;
-	}
-}
-
-function renderMore(root, doctor) {
-	const more = root.querySelector("[data-gd-field='more']");
-	const info = root.querySelector(".gd-doctors__info");
-	if (!more) {
-		return;
-	}
-	const url = doctor.articleUrl || "";
-	if (!doctor.interview && !url) {
-		more.hidden = true;
-		more.removeAttribute("href");
-		if (info) {
-			info.classList.remove("is-interview");
-		}
-		return;
-	}
-	more.hidden = false;
-	more.textContent = "閱讀更多";
-	if (info) {
-		info.classList.add("is-interview");
-	}
-	if (url) {
-		more.href = url;
-		more.target = "_blank";
-		more.rel = "noopener";
-	} else {
-		more.removeAttribute("href");
-		more.removeAttribute("target");
-		more.removeAttribute("rel");
-	}
-}
-
 function renderInfo(root, doctor) {
-	text(root, "specialty", doctor.specialty);
-	text(root, "name", doctor.name);
-	text(root, "title", doctor.title);
-	text(root, "tagline", doctor.tagline);
-	text(root, "recommender", doctor.recommender);
-	text(root, "recommendation", doctor.recommendation);
-	image(root, "profile", doctor.profileImage, doctor.name + "半身照");
-	renderMore(root, doctor);
+	const info = root.querySelector(".gd-doctors__info");
+	root.querySelectorAll("[data-gd-profile]").forEach((profile) => {
+		const on = profile.dataset.gdProfile === doctor.id;
+		profile.classList.toggle("is-active", on);
+		profile.hidden = !on;
+	});
+	if (info) {
+		info.classList.toggle("is-interview", Boolean(doctor.interview || doctor.articleUrl));
+	}
 }
 
 function sortDoctors(list) {
@@ -670,6 +614,23 @@ export function mountDoctors(root) {
 		kick();
 	}
 
+	function focusIndex(index) {
+		if (!people.length) {
+			return;
+		}
+		const count = people.length;
+		let delta = mod(index - Math.round(target), count);
+		if (delta > count / 2) {
+			delta -= count;
+		}
+		target = Math.round(target) + delta;
+		if (reducedMotion) {
+			pos = target;
+			vel = 0;
+		}
+		kick();
+	}
+
 	function easeToward(delta) {
 		if (reducedMotion) {
 			pos = target;
@@ -868,8 +829,13 @@ export function mountDoctors(root) {
 	}
 
 	function revealDoctor(index) {
+		if (!people.length) {
+			return;
+		}
+		const next = mod(index, people.length);
 		const front = mod(Math.round(target), people.length);
-		if (mod(index, people.length) !== front) {
+		if (next !== front) {
+			focusIndex(next);
 			return;
 		}
 		if (isMobileInfo()) {

@@ -32,21 +32,27 @@ html.gd-doctors-info-open {
 	padding: 20px 0 24px;
 }
 
+.gd-doctors__profile {
+	display: none;
+}
+
+.gd-doctors__profile.is-active {
+	display: contents;
+}
+
 .gd-doctors__meta {
-	display: flex;
-	align-items: baseline;
-	flex-wrap: wrap;
-	gap: 0 0.15em;
 	margin: 0 var(--gd-info-pad);
 	padding-bottom: 4px;
 	border-bottom: 1px solid #1c1c1c;
+	line-height: 1.35;
 }
 
 .gd-doctors .gd-doctors__specialty {
+	display: inline;
 	margin: 0;
 	font-size: clamp(16px, 1.12vw, 20px);
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.35;
 }
 
 .gd-doctors .gd-doctors__specialty::after {
@@ -64,11 +70,12 @@ html.gd-doctors-info-open {
 }
 
 .gd-doctors .gd-doctors__title {
+	display: inline;
 	margin: 0;
 	color: #333333;
 	font-size: clamp(16px, 1.12vw, 20px);
 	font-weight: 500;
-	line-height: 1.2;
+	line-height: 1.35;
 }
 
 .gd-doctors .gd-doctors__photo {
@@ -142,6 +149,9 @@ html.gd-doctors-info-open {
 	margin: 8px var(--gd-info-pad) 0;
 	font-size: 16px;
 	line-height: 1.6;
+	text-align: justify;
+	text-justify: inter-ideograph;
+	text-align-last: start;
 }
 
 .gd-doctors .gd-doctors__more {
